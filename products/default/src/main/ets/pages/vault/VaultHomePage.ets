@@ -78,6 +78,7 @@ export struct VaultHomePage {
     this.list.unsubscribeHoldingHand()
   }
 
+  // entries 是 rebuild 结束时整体替换的快照数组，监听它即监听重建完成。
   @Monitor('home.entries')
   onEntriesChanged(): void {
     if (this.session.vaultLocked) {
@@ -583,7 +584,7 @@ export struct VaultHomePage {
         leaving: item.item.row!.leaving,
       }) {
         VaultEntryRow({
-          row: item.item.row!,
+          item: item,
           favoriteEnabled: !this.readOnly,
           onRowClick: () => this.onRowTap(item.item.row!),
           onFavoriteToggle: (_next: boolean) => this.list.toggleFavorite(item.item.row!.uuid),

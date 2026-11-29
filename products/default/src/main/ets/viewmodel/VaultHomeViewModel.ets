@@ -25,31 +25,16 @@ export class VaultHomeViewModel {
   @Trace selectedGroupUuids: string[] = []
   @Trace selectedTags: string[] = []
   @Trace sortField: VaultSortField = VaultSortField.Title
-  // 非搜索态的浏览结果；搜索态的条目由 searchSections 派生。
-  @Trace private browseEntries: VaultEntry[] = []
+  // 列表、批量选择与离场判断都读同一份快照；每次 rebuild 结束时整体替换，页面据此刷新。
+  @Trace entries: VaultEntry[] = []
   // 搜索态的分区快照；非搜索为空。条目顺序即列表渲染顺序。
   @Trace searchSections: VaultSearchSection[] = []
 
-  // 列表、批量选择与离场判断都读同一份快照；搜索态由分区派生，不再另存一份扁平数组。
-  @Computed
-  get entries(): VaultEntry[] {
-    if (!this.isSearching) {
-      return this.browseEntries
-    }
-    const flattened: VaultEntry[] = []
-    for (const section of this.searchSections) {
-      flattened.push(...section.entries)
-    }
-    return flattened
-  }
-
-  @Computed
+  // 以下派生值不能用 @Computed：同一同步 tick 内会读到旧值，rebuild 与行高亮都会用错查询。
   get isSearching(): boolean {
     return this.searchQuery.length > 0
   }
 
-  // 查询的归一化只在这里做一次：分区、行内高亮与标签匹配共用。
-  @Computed
   get normalizedQuery(): string {
     return this.searchQuery.trim().toLocaleLowerCase()
   }
@@ -268,7 +253,7 @@ export class VaultHomeViewModel {
     this.selectedGroupUuids = []
     this.selectedTags = []
     this.sortField = VaultSortField.Title
-    this.browseEntries = []
+    this.entries = []
     this.searchSections = []
     this.hasAnyEntry = false
     this.batchMode = false
@@ -284,7 +269,7 @@ export class VaultHomeViewModel {
     clearTimeout(this.searchTimer)
     this.searchTimer = -1
     if (stageOneVaultStore.locked) {
-      this.browseEntries = []
+      this.entries = []
       this.searchSections = []
       this.hasAnyEntry = false
       return
@@ -296,14 +281,22 @@ export class VaultHomeViewModel {
     if (this.isSearching) {
       this.searchSections = stageOneVaultStore.searchSections(this.searchQuery, this.browseMode,
         this.selectedGroupUuids, this.selectedTags, this.sortField)
-      this.browseEntries = []
+      this.entries = flattenSections(this.searchSections)
     } else {
       this.searchSections = []
-      this.browseEntries = stageOneVaultStore.browse(this.searchQuery, this.browseMode, this.selectedGroupUuids,
+      this.entries = stageOneVaultStore.browse(this.searchQuery, this.browseMode, this.selectedGroupUuids,
         this.selectedTags, this.sortField)
     }
     this.hasAnyEntry = stageOneVaultStore.hasEntries()
   }
+}
+
+function flattenSections(sections: VaultSearchSection[]): VaultEntry[] {
+  const flattened: VaultEntry[] = []
+  for (const section of sections) {
+    flattened.push(...section.entries)
+  }
+  return flattened
 }
 
 export const vaultHomeViewModel: VaultHomeViewModel = new VaultHomeViewModel()

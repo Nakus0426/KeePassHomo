@@ -34,14 +34,16 @@ export struct EntryAvatar {
     this.refreshPreview()
   }
 
-  @Computed
+  // 不能用 @Computed：节点复用时计算属性会缓存旧标题的首字。
   private get initials(): string {
-    const title: string = this.title.trim()
-    if (title.length === 0) {
+    const trimmed: string = this.title.trim()
+    if (trimmed.length === 0) {
       return EMPTY_TITLE_PLACEHOLDER
     }
-    const wordBoundary: RegExpMatchArray | null = title.match(/^[A-Z][a-z]+([A-Z])/)
-    return wordBoundary === null ? Array.from(title).slice(0, 2).join('').toUpperCase() : title[0] + wordBoundary[1]
+    const wordBoundary: RegExpMatchArray | null = trimmed.match(/^[A-Z][a-z]+([A-Z])/)
+    return wordBoundary === null
+      ? Array.from(trimmed).slice(0, 2).join('').toUpperCase()
+      : trimmed[0] + wordBoundary[1]
   }
 
   private async refreshPreview(): Promise<void> {

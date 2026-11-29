@@ -3,7 +3,7 @@ import { ResUtil } from '@pura/harmony-utils'
 import { DsCheckbox } from '../../components/DsCheckbox'
 import { EntryAvatar } from '../../components/EntryAvatar'
 import { FavoriteToggle } from '../../components/FavoriteToggle'
-import { EntryRowModel } from '../../viewmodel/EntryRowModel'
+import { EntryListItem, EntryRowModel } from '../../viewmodel/EntryRowModel'
 import { VaultHomeViewModel, vaultHomeViewModel } from '../../viewmodel/VaultHomeViewModel'
 import { DsControlSize } from '../../components/DsControlSize'
 
@@ -33,10 +33,17 @@ function entrySubtitleText() {
   .textOverflow({ overflow: TextOverflow.Ellipsis })
 }
 
+@Extend(Span)
+function searchHitSpan() {
+  .fontColor($r('app.color.ds_on_primary'))
+  .textBackgroundStyle({ color: $r('app.color.ds_primary'), radius: 0 })
+}
+
 // 密集条目行：只渲染行模型与本地点击，业务动作由首页统一编排。
 @ComponentV2
 export struct VaultEntryRow {
-  @Require @Param row: EntryRowModel
+  // Repeat 只把 RepeatItem 整体的变化传给子组件；行数据必须经 item 读取才能跟随刷新。
+  @Require @Param item: RepeatItem<EntryListItem>
   @Param favoriteEnabled: boolean = true
   @Local private home: VaultHomeViewModel = vaultHomeViewModel
   @Event onRowClick: () => void = () => {
@@ -45,6 +52,13 @@ export struct VaultEntryRow {
   }
   @Local private hovered: boolean = false
   @Local private pressed: boolean = false
+  // 命中片段按行缓存，行重绘（hover、按压、勾选）时不再重复切分文本。
+  @Local private titleHit: TextHit = { before: '', hit: '', after: '' }
+  @Local private subtitleHit: TextHit = { before: '', hit: '', after: '' }
+
+  get row(): EntryRowModel {
+    return this.item.item.row!
+  }
 
   @Computed
   get checkboxSlot(): number {
@@ -64,7 +78,6 @@ export struct VaultEntryRow {
       + this.inlineGap * 2
   }
 
-  @Computed
   get selected(): boolean {
     return this.home.batchMode && this.home.isSelected(this.row.uuid)
   }
@@ -72,22 +85,29 @@ export struct VaultEntryRow {
   aboutToAppear(): void {
     this.row.ensureAvatar()
     this.row.ensureSubtitle()
+    this.refreshHits()
   }
 
-  @Monitor('row', 'row.hasAvatar')
-  onRowChanged(): void {
+  @Monitor('item.item')
+  onItemChanged(): void {
     this.row.ensureAvatar()
     this.row.ensureSubtitle()
+    this.refreshHits()
   }
 
-  @Monitor('row.contentVersion')
-  onRowContentChanged(): void {
-    this.row.ensureSubtitle()
+  @Monitor('home.searchQuery')
+  onSearchQueryChanged(): void {
+    this.refreshHits()
   }
 
-  // 搜索命中片段：只取第一处，命中文字加主色下划线；未命中时整段作为 before。
-  private hit(text: string): TextHit {
+  private refreshHits(): void {
     const query: string = this.home.normalizedQuery
+    this.titleHit = this.hit(this.row.title, query)
+    this.subtitleHit = this.hit(this.subtitleText(), query)
+  }
+
+  // 搜索命中片段：只取第一处，命中文字用主色底 + 反白字标出；未命中时整段作为 before。
+  private hit(text: string, query: string): TextHit {
     if (query.length === 0) {
       return { before: text, hit: '', after: '' }
     }
@@ -105,54 +125,6 @@ export struct VaultEntryRow {
   private subtitleText(): string {
     return typeof this.row.subtitle === 'string'
       ? this.row.subtitle : ResUtil.getStringSync(this.row.subtitle)
-  }
-
-  @Computed
-  get titleHit(): TextHit {
-    return this.hit(this.row.title)
-  }
-
-  @Computed
-  get subtitleHit(): TextHit {
-    return this.hit(this.subtitleText())
-  }
-
-  @Builder
-  private hitSpans(hit: TextHit) {
-    Span(hit.before)
-    Span(hit.hit)
-      .decoration({
-        type: TextDecorationType.Underline,
-        color: $r('app.color.ds_primary'),
-        style: TextDecorationStyle.SOLID,
-      })
-    Span(hit.after)
-  }
-
-  @Builder
-  private entryTitle() {
-    if (this.home.isSearching) {
-      Text() {
-        this.hitSpans(this.titleHit)
-      }
-      .entryTitleText()
-    } else {
-      Text(this.row.title)
-        .entryTitleText()
-    }
-  }
-
-  @Builder
-  private entrySubtitle() {
-    if (this.home.isSearching) {
-      Text() {
-        this.hitSpans(this.subtitleHit)
-      }
-      .entrySubtitleText()
-    } else {
-      Text(this.row.subtitle)
-        .entrySubtitleText()
-    }
   }
 
   build() {
@@ -186,9 +158,22 @@ export struct VaultEntryRow {
         })
 
         Column({ space: $r('app.float.ds_space_2') }) {
-          this.entryTitle()
+          // 标题与副标题直接写在 build 里：@Builder 包一层后，Repeat 复用节点时文本不会随 item 更新。
+          Text() {
+            Span(this.titleHit.before)
+            Span(this.titleHit.hit)
+              .searchHitSpan()
+            Span(this.titleHit.after)
+          }
+          .entryTitleText()
 
-          this.entrySubtitle()
+          Text() {
+            Span(this.subtitleHit.before)
+            Span(this.subtitleHit.hit)
+              .searchHitSpan()
+            Span(this.subtitleHit.after)
+          }
+          .entrySubtitleText()
         }
         .layoutWeight(1)
         .alignItems(HorizontalAlign.Start)

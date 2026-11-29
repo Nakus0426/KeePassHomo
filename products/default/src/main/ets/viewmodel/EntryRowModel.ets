@@ -29,8 +29,6 @@ export class EntryRowModel {
   @Trace leaving: boolean = false
   // 行内容对应的数据版本：与当前版本一致即可跳过重算，筛选切换时复用整张行模型。
   revision: number = -1
-  // 内容每次重写递增：行挂载后据此惰性重算副标题，未上屏的行不做密码强度与资源查表。
-  @Trace contentVersion: number = 0
   private entry: VaultEntry | undefined = undefined
   private appendGroupName: boolean = false
   private matchTag: string = ''
@@ -64,7 +62,6 @@ export class EntryRowModel {
       this.avatarData = stageOneVaultStore.loadEntryAvatar(this.uuid)
     }
     this.lastModifiedAt = entry.lastModifiedAt
-    this.contentVersion++
   }
 
   // 由行组件在挂载与内容变化时调用：副标题要读字段、算密码强度并查资源，只在上屏后付这个代价。
@@ -87,7 +84,6 @@ export class EntryRowModel {
     }
     this.matchTag = tag
     this.subtitleDirty = true
-    this.contentVersion++
   }
 
   fieldValue(name: string): string {
@@ -139,7 +135,7 @@ export class EntryRowModel {
       parts.push(entry.groupName)
     }
     if (this.matchTag.length > 0) {
-      parts.push(this.format($r('app.string.entry_search_tag_match').id, this.matchTag))
+      parts.push(this.matchTag)
     }
     return parts.join(' · ')
   }

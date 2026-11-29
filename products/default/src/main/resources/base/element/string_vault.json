@@ -1169,10 +1169,6 @@
       "value": "内容"
     },
     {
-      "name": "entry_search_tag_match",
-      "value": "标签：%s"
-    },
-    {
       "name": "tag_filter_sheet_title",
       "value": "按标签筛选"
     },
