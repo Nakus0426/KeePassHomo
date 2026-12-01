@@ -73,6 +73,12 @@ export class HomeEntryListViewModel {
     }
   }
 
+  // 条目行在 items 中的下标（含段头）；不在当前快照时返回 -1。
+  indexOfEntry(entryUuid: string): number {
+    return this.items.findIndex((item: EntryListItem): boolean =>
+    item.kind === EntryListItemKind.Row && item.row !== undefined && item.row.uuid === entryUuid)
+  }
+
   // 新快照里已不存在的行与分组头：页面先对它们播离场动画，动画结束再 refresh 移除。
   leavingItems(): EntryListItem[] {
     const liveRows: Set<string> = new Set()

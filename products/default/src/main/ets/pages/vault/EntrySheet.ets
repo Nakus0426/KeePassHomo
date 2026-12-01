@@ -111,6 +111,9 @@ struct EntrySheetHeader {
 @ComponentV2
 export struct EntrySheet {
   @Param sheet: EntrySheetViewModel = entrySheetViewModel
+  // 新建保存成功：把落盘后的 uuid 交给首页定位，属于视图意图，不进 ViewModel。
+  @Event onNewEntrySaved: (entryUuid: string) => void = (_entryUuid: string) => {
+  }
   @Local private session: AppSessionState = appSessionState
   @Local private immersiveLayout: ImmersiveLayoutState = immersiveLayoutState
   @Local private chrome: EntrySheetChromeState = new EntrySheetChromeState()
@@ -463,6 +466,9 @@ export struct EntrySheet {
           onCancel: () => this.exitEditor(),
           onSaved: () => {
             this.sheet.markHomeDirty()
+            if (this.sheet.isNewEntry) {
+              this.onNewEntrySaved(this.sheet.draft.entryUuid)
+            }
             if (this.sheet.editFromPreview) {
               this.sheet.load()
             }

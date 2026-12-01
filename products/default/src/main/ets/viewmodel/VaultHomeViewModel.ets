@@ -10,9 +10,11 @@ import {
 // 搜索逐字符输入合并成一次全库过滤；清空立即生效，避免列表残留旧结果。
 const SEARCH_DEBOUNCE_MS: number = 180
 
-// 快照变化来源：搜索逐字符刷新，不播列表动画；其余变化播行进场/离场。
+// 快照变化来源：搜索逐字符刷新，不播列表动画；筛选切换是新数据集，回顶且不恢复位置；
+// 其余数据变化播行进场/离场并保留位置。
 export enum HomeSnapshotCause {
   Search = 'search',
+  Filter = 'filter',
   Data = 'data',
 }
 
@@ -45,6 +47,8 @@ export class VaultHomeViewModel {
   @Trace selectedUuids: string[] = []
   // 首页滚动时底部页签与新建按钮的显隐；AppShell 与页面共用同一份状态。
   @Trace chromeHidden: boolean = false
+  // 首页列表滚动位置：跨模块切换与前台刷新重建列表时恢复；锁定时清空。
+  scrollOffset: number = 0
   // 页面在 @Monitor 里按原因分派，不参与渲染，故不加 @Trace。
   snapshotCause: HomeSnapshotCause = HomeSnapshotCause.Data
   // 条目数据版本：仅数据变化时递增，筛选切换不变，行模型据此判断是否需要重算。
@@ -68,7 +72,7 @@ export class VaultHomeViewModel {
 
   setBrowseMode(mode: VaultBrowseMode): void {
     this.browseMode = mode
-    this.snapshotCause = HomeSnapshotCause.Data
+    this.snapshotCause = HomeSnapshotCause.Filter
     this.rebuild()
   }
 
@@ -115,7 +119,7 @@ export class VaultHomeViewModel {
       return
     }
     this.sortField = field
-    this.snapshotCause = HomeSnapshotCause.Data
+    this.snapshotCause = HomeSnapshotCause.Filter
     this.rebuild()
   }
 
@@ -124,7 +128,7 @@ export class VaultHomeViewModel {
       return
     }
     this.selectedTags = tags
-    this.snapshotCause = HomeSnapshotCause.Data
+    this.snapshotCause = HomeSnapshotCause.Filter
     this.rebuild()
   }
 
@@ -162,7 +166,7 @@ export class VaultHomeViewModel {
   // 空集合表示不按分组过滤。
   selectBrowseGroups(groupUuids: string[]): void {
     this.selectedGroupUuids = groupUuids
-    this.snapshotCause = HomeSnapshotCause.Data
+    this.snapshotCause = HomeSnapshotCause.Filter
     this.rebuild()
   }
 
@@ -241,7 +245,7 @@ export class VaultHomeViewModel {
     this.selectedGroupUuids = [stageOneVaultStore.defaultGroupUuid()]
     this.selectedTags = []
     this.sortField = VaultSortField.Title
-    this.snapshotCause = HomeSnapshotCause.Data
+    this.snapshotCause = HomeSnapshotCause.Filter
     this.rebuild()
   }
 
@@ -260,6 +264,7 @@ export class VaultHomeViewModel {
     this.selectedUuids = []
     this.chromeHidden = false
     this.selectedLookup.clear()
+    this.scrollOffset = 0
     this.dataRevision++
   }
 

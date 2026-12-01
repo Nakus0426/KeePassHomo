@@ -1,5 +1,5 @@
 import { BusinessError } from '@kit.BasicServicesKit'
-import { promptAction } from '@kit.ArkUI'
+import { FrameCallback, promptAction } from '@kit.ArkUI'
 import { AnimationTokens, ItemTemplate, measureVp } from '@ohos/common'
 import {
   hdsMaterial,
@@ -52,6 +52,8 @@ export struct VaultHomePage {
   @Local private templatePickerVisible: boolean = false
   // 空白条目不算「选择模板」，不写入最近使用。
   @Local private pickedSkipRecent: boolean = false
+  // 新建条目保存后待定位的行 uuid：只被 @Monitor 读一次，不参与渲染。
+  private pendingRevealEntryUuid: string = ''
   @Local private fabHasAppeared: boolean = false
   @Local private batchBarHeight: number = 0
   private removalToken: number = 0
@@ -72,17 +74,33 @@ export struct VaultHomePage {
     this.home.showChrome()
     this.list.subscribeHoldingHand()
     this.list.refresh()
+    this.restoreScroll()
   }
 
   aboutToDisappear(): void {
     this.list.unsubscribeHoldingHand()
+    this.captureScrollOffset()
   }
 
   // entries 是 rebuild 结束时整体替换的快照数组，监听它即监听重建完成。
   @Monitor('home.entries')
   onEntriesChanged(): void {
     if (this.session.vaultLocked) {
+      this.pendingRevealEntryUuid = ''
       this.list.refresh()
+      return
+    }
+    const revealEntryUuid: string = this.pendingRevealEntryUuid
+    this.pendingRevealEntryUuid = ''
+    // 筛选切换是新数据集：显式回顶并清零偏移，不播逐行离场，整表直接刷新。
+    if (this.home.snapshotCause === HomeSnapshotCause.Filter) {
+      this.home.scrollOffset = 0
+      if (this.list.items.length > 0) {
+        this.scroller.scrollTo({ xOffset: 0, yOffset: 0, animation: false })
+      }
+      this.getUIContext().animateTo(AnimationTokens.FEEDBACK_ANIMATION, () => {
+        this.list.refresh()
+      })
       return
     }
     // 搜索逐字符刷新：只做整体淡入淡出，不播逐行离场收缩，避免连续输入时反复打断列表布局。
@@ -99,6 +117,53 @@ export struct VaultHomePage {
     }
     this.getUIContext().animateTo(AnimationTokens.FEEDBACK_ANIMATION, () => {
       this.list.refresh()
+    })
+    if (revealEntryUuid.length > 0) {
+      this.revealEntry(revealEntryUuid)
+      return
+    }
+    this.restoreScroll()
+  }
+
+  private captureScrollOffset(): void {
+    this.home.scrollOffset = this.scroller.currentOffset().yOffset
+  }
+
+  // 列表重建后要等下一帧布局完成再定位，否则滚动命令会落在旧内容上。
+  private postNextFrame(action: () => void): void {
+    this.getUIContext().postFrameCallback(new HomeScrollFrameCallback(action))
+  }
+
+  private restoreScroll(): void {
+    const offset: number = this.home.scrollOffset
+    if (offset <= 0) {
+      return
+    }
+    this.postNextFrame(() => {
+      // List 已保留同一偏移时跳过，避免每次数据重建都触发一次原生滚动。
+      if (Math.abs(this.scroller.currentOffset().yOffset - offset) > 1) {
+        this.scroller.scrollTo({ xOffset: 0, yOffset: offset, animation: false })
+      }
+    })
+  }
+
+  // 新条目不在当前筛选结果里时下标为 -1，保持用户筛选不动。
+  // 用偏移而不是 scrollToIndex：Repeat.virtualScroll 按索引跳转会按估算高度定位，留下未渲染的空白。
+  private revealEntry(entryUuid: string): void {
+    const index: number = this.list.indexOfEntry(entryUuid)
+    if (index < 0) {
+      return
+    }
+    const items: EntryListItem[] = this.list.items
+    const rowHeight: number = measureVp(this.getUIContext(), $r('app.float.ds_entry_row_height'))
+    const headerHeight: number = measureVp(this.getUIContext(), $r('app.float.ds_tab_height_sm'))
+    let offset: number = 0
+    for (let i: number = 0; i < index; i++) {
+      offset += items[i].kind === EntryListItemKind.Row ? rowHeight : headerHeight
+    }
+    this.home.scrollOffset = offset
+    this.postNextFrame(() => {
+      this.scroller.scrollTo({ xOffset: 0, yOffset: offset, animation: false })
     })
   }
 
@@ -670,6 +735,7 @@ export struct VaultHomePage {
       this.visibleStart = start
       this.visibleEnd = end
     })
+    .onScrollStop(() => this.captureScrollOffset())
     .onReachStart(() => this.home.showChrome())
     .transition(this.stateSwitchTransition)
   }
@@ -995,7 +1061,12 @@ export struct VaultHomePage {
               onDisappear: () => this.onTemplatePickerDisappeared(),
             }))
 
-          EntrySheet({ sheet: entrySheetViewModel })
+          EntrySheet({
+            sheet: entrySheetViewModel,
+            onNewEntrySaved: (entryUuid: string) => {
+              this.pendingRevealEntryUuid = entryUuid
+            },
+          })
         }
       }
       .width('100%')
@@ -1015,5 +1086,19 @@ export struct VaultHomePage {
     })
     .mode(NavigationMode.Stack)
     .backgroundColor($r('app.color.ds_surface_canvas'))
+  }
+}
+
+// 下一帧回调：列表重建后等布局完成再滚动，避免命令落在旧内容上。
+class HomeScrollFrameCallback extends FrameCallback {
+  private readonly action: () => void
+
+  constructor(action: () => void) {
+    super()
+    this.action = action
+  }
+
+  onFrame(_frameTimeInNano: number): void {
+    this.action()
   }
 }
