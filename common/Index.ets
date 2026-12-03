@@ -35,6 +35,10 @@ export {
   LAYOUT_TYPE_KEY,
   itemTemplateFrom,
   AuditFinding,
+  AuditIssueType,
+  AuditSeverity,
+  AuditCategorySummary,
+  SecurityAuditReport,
   RESERVED_FIELD_NAMES,
   META_KEY_PREFIX,
   VaultFieldType,
@@ -83,6 +87,12 @@ export {
 export {
   PasswordStrengthCalculator, StrengthLevel,
 } from './src/main/ets/security/PasswordStrengthCalculator'
+
+export {
+  LocalSecurityAuditService,
+  AUDIT_CATEGORY_ORDER,
+  auditSeverityOf,
+} from './src/main/ets/security/SecurityAuditService'
 
 export { LocalUnlockMaterialStore } from './src/main/ets/security/LocalUnlockMaterialStore'
 

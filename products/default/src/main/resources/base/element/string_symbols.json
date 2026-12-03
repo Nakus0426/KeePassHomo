@@ -2,7 +2,7 @@
   "string": [
     {
       "name": "symbol_account_circle_filled",
-      "value": "0x100305"
+      "value": "0x100300"
     },
     {
       "name": "symbol_add",
@@ -18,15 +18,15 @@
     },
     {
       "name": "symbol_arrow_back",
-      "value": "0x100204"
+      "value": "0x100203"
     },
     {
       "name": "symbol_arrow_forward",
-      "value": "0x100205"
+      "value": "0x100204"
     },
     {
       "name": "symbol_arrow_upward",
-      "value": "0x100243"
+      "value": "0x100205"
     },
     {
       "name": "symbol_attach_file",
@@ -50,267 +50,295 @@
     },
     {
       "name": "symbol_check_box",
-      "value": "0x100245"
-    },
-    {
-      "name": "symbol_check_circle",
       "value": "0x10020B"
     },
     {
-      "name": "symbol_chevron_down",
+      "name": "symbol_check_circle",
       "value": "0x10020C"
     },
     {
-      "name": "symbol_chevron_left",
+      "name": "symbol_chevron_down",
       "value": "0x10020D"
     },
     {
-      "name": "symbol_chevron_right",
+      "name": "symbol_chevron_left",
       "value": "0x10020E"
     },
     {
-      "name": "symbol_chevron_up",
+      "name": "symbol_chevron_right",
       "value": "0x10020F"
     },
     {
-      "name": "symbol_close",
+      "name": "symbol_chevron_up",
       "value": "0x100210"
     },
     {
-      "name": "symbol_cloud_sync",
+      "name": "symbol_close",
       "value": "0x100211"
     },
     {
-      "name": "symbol_copy",
+      "name": "symbol_cloud_sync",
       "value": "0x100212"
     },
     {
-      "name": "symbol_create_folder",
+      "name": "symbol_copy",
       "value": "0x100213"
     },
     {
-      "name": "symbol_credit_card",
+      "name": "symbol_create_folder",
       "value": "0x100214"
     },
     {
-      "name": "symbol_data_object",
+      "name": "symbol_credit_card",
       "value": "0x100215"
     },
     {
-      "name": "symbol_database",
+      "name": "symbol_data_object",
       "value": "0x100216"
     },
     {
-      "name": "symbol_delete",
+      "name": "symbol_database",
       "value": "0x100217"
     },
     {
-      "name": "symbol_description",
+      "name": "symbol_delete",
       "value": "0x100218"
     },
     {
-      "name": "symbol_disabled_by_default",
-      "value": "0x100246"
-    },
-    {
-      "name": "symbol_divider",
+      "name": "symbol_description",
       "value": "0x100219"
     },
     {
-      "name": "symbol_dns",
+      "name": "symbol_disabled_by_default",
       "value": "0x10021A"
     },
     {
-      "name": "symbol_docs",
-      "value": "0x100247"
-    },
-    {
-      "name": "symbol_download",
+      "name": "symbol_divider",
       "value": "0x10021B"
     },
     {
-      "name": "symbol_edit",
+      "name": "symbol_dns",
       "value": "0x10021C"
     },
     {
-      "name": "symbol_error",
+      "name": "symbol_docs",
       "value": "0x10021D"
     },
     {
-      "name": "symbol_eye",
+      "name": "symbol_download",
       "value": "0x10021E"
     },
     {
-      "name": "symbol_eye_off",
+      "name": "symbol_edit",
       "value": "0x10021F"
     },
     {
-      "name": "symbol_fact_check",
-      "value": "0x100244"
-    },
-    {
-      "name": "symbol_fingerprint",
+      "name": "symbol_error",
       "value": "0x100220"
     },
     {
-      "name": "symbol_folder",
+      "name": "symbol_event_busy",
       "value": "0x100221"
     },
     {
-      "name": "symbol_folder_filled",
-      "value": "0x100300"
-    },
-    {
-      "name": "symbol_folder_open",
+      "name": "symbol_eye",
       "value": "0x100222"
     },
     {
-      "name": "symbol_generate",
+      "name": "symbol_eye_off",
       "value": "0x100223"
     },
     {
-      "name": "symbol_grid",
+      "name": "symbol_fact_check",
       "value": "0x100224"
     },
     {
-      "name": "symbol_grid_filled",
-      "value": "0x100301"
-    },
-    {
-      "name": "symbol_image",
+      "name": "symbol_file_copy",
       "value": "0x100225"
     },
     {
-      "name": "symbol_info",
+      "name": "symbol_fingerprint",
       "value": "0x100226"
     },
     {
-      "name": "symbol_info_filled",
-      "value": "0x100302"
-    },
-    {
-      "name": "symbol_key",
+      "name": "symbol_folder",
       "value": "0x100227"
     },
     {
-      "name": "symbol_keyboard_tab",
+      "name": "symbol_folder_filled",
+      "value": "0x100301"
+    },
+    {
+      "name": "symbol_folder_open",
       "value": "0x100228"
     },
     {
-      "name": "symbol_label",
+      "name": "symbol_generate",
       "value": "0x100229"
     },
     {
-      "name": "symbol_link",
+      "name": "symbol_gpp_bad",
       "value": "0x10022A"
     },
     {
-      "name": "symbol_lock",
+      "name": "symbol_grid",
       "value": "0x10022B"
     },
     {
-      "name": "symbol_lock_filled",
-      "value": "0x100303"
+      "name": "symbol_grid_filled",
+      "value": "0x100302"
     },
     {
-      "name": "symbol_lock_open",
+      "name": "symbol_history",
       "value": "0x10022C"
     },
     {
-      "name": "symbol_more",
+      "name": "symbol_image",
       "value": "0x10022D"
     },
     {
-      "name": "symbol_notes",
+      "name": "symbol_info",
       "value": "0x10022E"
     },
     {
-      "name": "symbol_open_in_new",
+      "name": "symbol_info_filled",
+      "value": "0x100303"
+    },
+    {
+      "name": "symbol_key",
       "value": "0x10022F"
     },
     {
-      "name": "symbol_person",
+      "name": "symbol_keyboard_tab",
       "value": "0x100230"
     },
     {
-      "name": "symbol_radio_selected",
+      "name": "symbol_label",
       "value": "0x100231"
     },
     {
-      "name": "symbol_radio_unselected",
+      "name": "symbol_link",
       "value": "0x100232"
     },
     {
-      "name": "symbol_refresh",
+      "name": "symbol_link_off",
       "value": "0x100233"
     },
     {
-      "name": "symbol_remove",
+      "name": "symbol_lock",
       "value": "0x100234"
     },
     {
-      "name": "symbol_save",
-      "value": "0x100235"
-    },
-    {
-      "name": "symbol_schedule",
-      "value": "0x100236"
-    },
-    {
-      "name": "symbol_search",
-      "value": "0x100237"
-    },
-    {
-      "name": "symbol_security_warning",
-      "value": "0x100239"
-    },
-    {
-      "name": "symbol_settings",
-      "value": "0x10023A"
-    },
-    {
-      "name": "symbol_sort",
-      "value": "0x100238"
-    },
-    {
-      "name": "symbol_space_bar",
-      "value": "0x10023B"
-    },
-    {
-      "name": "symbol_star",
-      "value": "0x10023C"
-    },
-    {
-      "name": "symbol_star_filled",
+      "name": "symbol_lock_filled",
       "value": "0x100304"
     },
     {
-      "name": "symbol_swap_horiz",
-      "value": "0x100242"
+      "name": "symbol_lock_open",
+      "value": "0x100235"
     },
     {
-      "name": "symbol_sync",
+      "name": "symbol_more",
+      "value": "0x100236"
+    },
+    {
+      "name": "symbol_notes",
+      "value": "0x100237"
+    },
+    {
+      "name": "symbol_open_in_new",
+      "value": "0x100238"
+    },
+    {
+      "name": "symbol_password",
+      "value": "0x100239"
+    },
+    {
+      "name": "symbol_person",
+      "value": "0x10023A"
+    },
+    {
+      "name": "symbol_qr_code_scanner",
+      "value": "0x10023B"
+    },
+    {
+      "name": "symbol_radio_selected",
+      "value": "0x10023C"
+    },
+    {
+      "name": "symbol_radio_unselected",
       "value": "0x10023D"
     },
     {
-      "name": "symbol_unarchive",
-      "value": "0x100203"
-    },
-    {
-      "name": "symbol_upload",
+      "name": "symbol_refresh",
       "value": "0x10023E"
     },
     {
-      "name": "symbol_upload_file",
+      "name": "symbol_remove",
       "value": "0x10023F"
     },
     {
-      "name": "symbol_verified_user",
+      "name": "symbol_save",
       "value": "0x100240"
     },
     {
-      "name": "symbol_warning",
+      "name": "symbol_schedule",
       "value": "0x100241"
+    },
+    {
+      "name": "symbol_search",
+      "value": "0x100242"
+    },
+    {
+      "name": "symbol_security_warning",
+      "value": "0x100243"
+    },
+    {
+      "name": "symbol_settings",
+      "value": "0x100244"
+    },
+    {
+      "name": "symbol_sort",
+      "value": "0x100245"
+    },
+    {
+      "name": "symbol_space_bar",
+      "value": "0x100246"
+    },
+    {
+      "name": "symbol_star",
+      "value": "0x100247"
+    },
+    {
+      "name": "symbol_star_filled",
+      "value": "0x100305"
+    },
+    {
+      "name": "symbol_swap_horiz",
+      "value": "0x100248"
+    },
+    {
+      "name": "symbol_sync",
+      "value": "0x100249"
+    },
+    {
+      "name": "symbol_unarchive",
+      "value": "0x10024A"
+    },
+    {
+      "name": "symbol_upload",
+      "value": "0x10024B"
+    },
+    {
+      "name": "symbol_upload_file",
+      "value": "0x10024C"
+    },
+    {
+      "name": "symbol_verified_user",
+      "value": "0x10024D"
+    },
+    {
+      "name": "symbol_warning",
+      "value": "0x10024E"
     }
   ]
 }

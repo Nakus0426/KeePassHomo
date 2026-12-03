@@ -7,6 +7,11 @@
   },
   "icons": [
     {
+      "key": "symbol_account_circle_filled",
+      "material": "account_circle",
+      "fill": 1
+    },
+    {
       "key": "symbol_add",
       "material": "add",
       "fill": 0
@@ -22,11 +27,6 @@
       "fill": 0
     },
     {
-      "key": "symbol_unarchive",
-      "material": "unarchive",
-      "fill": 0
-    },
-    {
       "key": "symbol_arrow_back",
       "material": "arrow_back",
       "fill": 0
@@ -34,6 +34,11 @@
     {
       "key": "symbol_arrow_forward",
       "material": "arrow_forward",
+      "fill": 0
+    },
+    {
+      "key": "symbol_arrow_upward",
+      "material": "arrow_upward",
       "fill": 0
     },
     {
@@ -59,6 +64,11 @@
     {
       "key": "symbol_check",
       "material": "check",
+      "fill": 0
+    },
+    {
+      "key": "symbol_check_box",
+      "material": "check_box",
       "fill": 0
     },
     {
@@ -132,6 +142,11 @@
       "fill": 0
     },
     {
+      "key": "symbol_disabled_by_default",
+      "material": "disabled_by_default",
+      "fill": 0
+    },
+    {
       "key": "symbol_divider",
       "material": "horizontal_rule",
       "fill": 0
@@ -139,6 +154,11 @@
     {
       "key": "symbol_dns",
       "material": "dns",
+      "fill": 0
+    },
+    {
+      "key": "symbol_docs",
+      "material": "docs",
       "fill": 0
     },
     {
@@ -157,6 +177,11 @@
       "fill": 0
     },
     {
+      "key": "symbol_event_busy",
+      "material": "event_busy",
+      "fill": 0
+    },
+    {
       "key": "symbol_eye",
       "material": "visibility",
       "fill": 0
@@ -164,6 +189,16 @@
     {
       "key": "symbol_eye_off",
       "material": "visibility_off",
+      "fill": 0
+    },
+    {
+      "key": "symbol_fact_check",
+      "material": "fact_check",
+      "fill": 0
+    },
+    {
+      "key": "symbol_file_copy",
+      "material": "file_copy",
       "fill": 0
     },
     {
@@ -192,6 +227,11 @@
       "fill": 0
     },
     {
+      "key": "symbol_gpp_bad",
+      "material": "gpp_bad",
+      "fill": 0
+    },
+    {
       "key": "symbol_grid",
       "material": "grid_view",
       "fill": 0
@@ -200,6 +240,11 @@
       "key": "symbol_grid_filled",
       "material": "grid_view",
       "fill": 1
+    },
+    {
+      "key": "symbol_history",
+      "material": "history",
+      "fill": 0
     },
     {
       "key": "symbol_image",
@@ -237,6 +282,11 @@
       "fill": 0
     },
     {
+      "key": "symbol_link_off",
+      "material": "link_off",
+      "fill": 0
+    },
+    {
       "key": "symbol_lock",
       "material": "lock",
       "fill": 0
@@ -267,8 +317,18 @@
       "fill": 0
     },
     {
+      "key": "symbol_password",
+      "material": "password",
+      "fill": 0
+    },
+    {
       "key": "symbol_person",
       "material": "person",
+      "fill": 0
+    },
+    {
+      "key": "symbol_qr_code_scanner",
+      "material": "qr_code_scanner",
       "fill": 0
     },
     {
@@ -307,11 +367,6 @@
       "fill": 0
     },
     {
-      "key": "symbol_sort",
-      "material": "sort",
-      "fill": 0
-    },
-    {
       "key": "symbol_security_warning",
       "material": "gpp_maybe",
       "fill": 0
@@ -319,6 +374,11 @@
     {
       "key": "symbol_settings",
       "material": "settings",
+      "fill": 0
+    },
+    {
+      "key": "symbol_sort",
+      "material": "sort",
       "fill": 0
     },
     {
@@ -337,8 +397,18 @@
       "fill": 1
     },
     {
+      "key": "symbol_swap_horiz",
+      "material": "swap_horiz",
+      "fill": 0
+    },
+    {
       "key": "symbol_sync",
       "material": "sync",
+      "fill": 0
+    },
+    {
+      "key": "symbol_unarchive",
+      "material": "unarchive",
       "fill": 0
     },
     {
@@ -360,41 +430,6 @@
       "key": "symbol_warning",
       "material": "warning",
       "fill": 0
-    },
-    {
-      "key": "symbol_swap_horiz",
-      "material": "swap_horiz",
-      "fill": 0
-    },
-    {
-      "key": "symbol_arrow_upward",
-      "material": "arrow_upward",
-      "fill": 0
-    },
-    {
-      "key": "symbol_fact_check",
-      "material": "fact_check",
-      "fill": 0
-    },
-    {
-      "key": "symbol_check_box",
-      "material": "check_box",
-      "fill": 0
-    },
-    {
-      "key": "symbol_disabled_by_default",
-      "material": "disabled_by_default",
-      "fill": 0
-    },
-    {
-      "key": "symbol_docs",
-      "material": "docs",
-      "fill": 0
-    },
-    {
-      "key": "symbol_account_circle_filled",
-      "material": "account_circle",
-      "fill": 1
     }
   ]
 }

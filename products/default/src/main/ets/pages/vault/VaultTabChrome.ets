@@ -233,7 +233,8 @@ struct VaultFilter {
     .backgroundColor($r('app.color.ds_surface_low'))
   }
 
-  @Builder
+  // customRow 是跨组件传入的 @BuilderParam，必须用 @LocalBuilder 保住调用方的 this。
+  @LocalBuilder
   private sortRow(label: Resource, field: VaultSortField) {
     Row() {
       Text(label)

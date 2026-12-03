@@ -18,6 +18,9 @@ import { dsPageTitleBarOptions } from './DsPageTitleBar'
 import { DsBottomTabBar, DsBottomTabBarItem } from './DsBottomTabBar'
 import { ModulePendingContent } from '../pages/modules/ModulePendingContent'
 import { GeneratorPage } from '../pages/generator/GeneratorPage'
+import { SecurityPage } from '../pages/security/SecurityPage'
+import { EntrySheet } from '../pages/vault/EntrySheet'
+import { entrySheetViewModel } from '../viewmodel/EntrySheetViewModel'
 import { VaultHomeViewModel, vaultHomeViewModel } from '../viewmodel/VaultHomeViewModel'
 
 // 数组顺序即页签顺序。选中态由 HdsTabs 的自定义页签 Builder 给出。
@@ -145,6 +148,8 @@ export struct AppShell {
     HdsNavigation() {
       if (module.route === ROUTE_GENERATOR) {
         GeneratorPage()
+      } else if (module.route === ROUTE_SECURITY) {
+        SecurityPage()
       } else {
         ModulePendingContent()
       }
@@ -257,6 +262,16 @@ export struct AppShell {
       .customNavContentTransition(this.navTransition)
       .mode(NavigationMode.Stack)
       .backgroundColor($r('app.color.ds_surface_canvas'))
+
+      // 条目半模态全局只挂一次：保险库与安全中心共用同一 entrySheetViewModel。
+      if (this.app.hasRecentVault()) {
+        EntrySheet({
+          sheet: entrySheetViewModel,
+          onNewEntrySaved: (entryUuid: string) => {
+            this.app.markEntryCreated(entryUuid)
+          },
+        })
+      }
 
       if (this.session.privacyCovered) {
         this.privacyCover()

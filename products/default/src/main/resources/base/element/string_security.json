@@ -1,0 +1,172 @@
+{
+  "string": [
+    {
+      "name": "security_level_high_risk",
+      "value": "高风险"
+    },
+    {
+      "name": "security_level_needs_improvement",
+      "value": "需改进"
+    },
+    {
+      "name": "security_level_good",
+      "value": "良好"
+    },
+    {
+      "name": "security_level_excellent",
+      "value": "优秀"
+    },
+    {
+      "name": "security_unscored",
+      "value": "未评分"
+    },
+    {
+      "name": "security_undetected",
+      "value": "未检测"
+    },
+    {
+      "name": "security_rescan",
+      "value": "重新检测"
+    },
+    {
+      "name": "security_score_unit",
+      "value": "/ 100"
+    },
+    {
+      "name": "security_scan_meta",
+      "value": "上次检测 %s · 已扫描 %d 个条目 · 在线检测未启用"
+    },
+    {
+      "name": "security_category_breached",
+      "value": "泄露密码"
+    },
+    {
+      "name": "security_category_weak",
+      "value": "弱密码"
+    },
+    {
+      "name": "security_category_reused",
+      "value": "重复密码"
+    },
+    {
+      "name": "security_category_old",
+      "value": "旧密码"
+    },
+    {
+      "name": "security_category_expired",
+      "value": "过期项目"
+    },
+    {
+      "name": "security_category_duplicate",
+      "value": "重复条目"
+    },
+    {
+      "name": "security_category_http",
+      "value": "网址未加密"
+    },
+    {
+      "name": "security_category_missing_totp",
+      "value": "缺少两步验证"
+    },
+    {
+      "name": "security_count_items",
+      "value": "%d 项"
+    },
+    {
+      "name": "security_count_groups",
+      "value": "%d 组"
+    },
+    {
+      "name": "security_summary_items",
+      "value": "%d 项 · %d 个条目"
+    },
+    {
+      "name": "security_summary_groups",
+      "value": "%d 组 · %d 个条目"
+    },
+    {
+      "name": "security_summary_undetected",
+      "value": "%d 项 · 未检测"
+    },
+    {
+      "name": "security_view_all_risks",
+      "value": "查看全部风险 · %d 项"
+    },
+    {
+      "name": "security_risk_list_title",
+      "value": "全部风险"
+    },
+    {
+      "name": "security_filter_all",
+      "value": "全部"
+    },
+    {
+      "name": "security_filter_critical",
+      "value": "严重"
+    },
+    {
+      "name": "security_filter_warning",
+      "value": "警告"
+    },
+    {
+      "name": "security_filter_hint",
+      "value": "提示"
+    },
+    {
+      "name": "security_filter_type",
+      "value": "按类型筛选"
+    },
+    {
+      "name": "security_filter_group",
+      "value": "按分组筛选"
+    },
+    {
+      "name": "security_filter_all_types",
+      "value": "全部类型"
+    },
+    {
+      "name": "security_no_matching_risks",
+      "value": "没有符合条件的风险"
+    },
+    {
+      "name": "security_clear_filters",
+      "value": "清除筛选"
+    },
+    {
+      "name": "security_clear_filters_body",
+      "value": "调整筛选条件，或清除筛选查看全部风险。"
+    },
+    {
+      "name": "security_scan_failed",
+      "value": "本次检测未完成，已保留上次结果"
+    },
+    {
+      "name": "security_empty_title",
+      "value": "还没有可检测的条目"
+    },
+    {
+      "name": "security_empty_body",
+      "value": "创建条目后，安全中心会检查弱密码、重复密码、旧密码与不安全地址。"
+    },
+    {
+      "name": "security_unnamed_entry",
+      "value": "未命名条目"
+    },
+    {
+      "name": "security_time_just_now",
+      "value": "刚刚"
+    },
+    {
+      "name": "security_time_days",
+      "value": "%d 天前"
+    },
+    {
+      "name": "security_time_months",
+      "value": "%d 个月前"
+    },
+    {
+      "name": "security_time_years",
+      "value": "%d 年前"
+    }
+  ]
+}

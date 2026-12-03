@@ -465,10 +465,11 @@ export struct EntrySheet {
           onReady: (actions: EntryEditorActions) => this.chrome.editor = actions,
           onCancel: () => this.exitEditor(),
           onSaved: () => {
-            this.sheet.markHomeDirty()
+            // 先通知新建条目，再刷新首页：首页据 uuid 在快照重建后定位该行。
             if (this.sheet.isNewEntry) {
               this.onNewEntrySaved(this.sheet.draft.entryUuid)
             }
+            this.sheet.markHomeDirty()
             if (this.sheet.editFromPreview) {
               this.sheet.load()
             }

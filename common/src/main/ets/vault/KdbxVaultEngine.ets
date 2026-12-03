@@ -223,6 +223,9 @@ function mapEntry(entry: KdbxEntry, customIcons: Map<string, KdbxCustomIcon>): V
     template: itemTemplateFrom(entry.customData?.get(LAYOUT_TYPE_KEY)?.value),
     hasAvatar: entry.customIcon !== undefined && customIcons.has(entry.customIcon.id),
     lastModifiedAt: entry.lastModTime,
+    expiresAt: entry.times.expires === true && entry.times.expiryTime !== undefined
+      ? entry.times.expiryTime.getTime()
+      : 0,
   }
 }
 
@@ -335,6 +338,8 @@ export class KdbxVaultEngine implements VaultEngine {
     }
     this.writeFields(entry, input)
     this.writeAvatar(entry, kdbx, input.avatar)
+    // KDBX 语义：条目内容变化必须刷新修改时间；旧密码检测与列表排序都依赖它。
+    entry.times.update()
     const mapped: VaultEntry = mapEntry(entry, kdbx.meta.customIcons)
     if (!this.replaceMappedEntry(document.groups, mapped)) {
       throw new Error('保险库条目映射不存在')

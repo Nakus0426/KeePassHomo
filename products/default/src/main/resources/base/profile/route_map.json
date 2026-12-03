@@ -29,6 +29,11 @@
       "name": "groupManager",
       "pageSourceFile": "src/main/ets/pages/vault/GroupManagerPage.ets",
       "buildFunction": "groupManagerPageBuilder"
+    },
+    {
+      "name": "securityRisks",
+      "pageSourceFile": "src/main/ets/pages/security/RiskListPage.ets",
+      "buildFunction": "riskListPageBuilder"
     }
   ]
 }

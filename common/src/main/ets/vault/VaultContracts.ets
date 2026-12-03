@@ -118,12 +118,49 @@ export function itemTemplateFrom(value: string | undefined): ItemTemplate | unde
   }
 }
 
+export enum AuditIssueType {
+  Breached = 'breached',
+  WeakPassword = 'weak_password',
+  ReusedPassword = 'reused_password',
+  OldPassword = 'old_password',
+  ExpiredItem = 'expired_item',
+  DuplicateEntry = 'duplicate_entry',
+  InsecureHttp = 'insecure_http',
+  MissingTotp = 'missing_totp'
+}
+
+export enum AuditSeverity {
+  Critical = 'critical',
+  Warning = 'warning',
+  Hint = 'hint'
+}
+
+// 单条风险：按条目产出，重复条目一组内每个条目各一条，保证列表行都能打开对应条目。
 export interface AuditFinding {
   id: string;
-  severity: string;
-  title: string;
+  type: AuditIssueType;
+  severity: AuditSeverity;
   entryUuid: string;
+  entryTitle: string;
   evidence: string;
+}
+
+// 分类汇总：count 是概览里「N 项 / N 组」，entryCount 是受影响条目数；
+// available=false 表示该分类本轮无法检测（在线泄露检测未启用），UI 显示「未检测」。
+export interface AuditCategorySummary {
+  type: AuditIssueType;
+  severity: AuditSeverity;
+  count: number;
+  entryCount: number;
+  available: boolean;
+}
+
+export interface SecurityAuditReport {
+  score: number;
+  findings: AuditFinding[];
+  categories: AuditCategorySummary[];
+  scannedEntries: number;
+  scannedAt: number;
 }
 
 // KDBX 保留字段名：条目标识与凭据走强类型属性，不进入自定义字段列表。
@@ -173,6 +210,9 @@ export interface VaultEntry {
   // 条目绑定了 KDBX 自定义图标（头像）；图标字节按需通过 loadEntryAvatar 读取。
   hasAvatar: boolean;
   lastModifiedAt: number;
+
+  // KDBX 过期时间（毫秒时间戳）：未开启过期为 0。
+  expiresAt: number;
 }
 
 export interface VaultFieldInput {
@@ -331,6 +371,7 @@ export interface SyncService {
   resolveConflict(resolution: ConflictResolution): Promise<void>;
 }
 
+// 本地安全审计：输入为已解锁条目的扁平列表（不含回收站），输出评分、分类汇总与逐条风险。
 export interface SecurityAuditService {
-  audit(document: VaultDocument): Promise<AuditFinding[]>;
+  audit(entries: VaultEntry[], now: number): SecurityAuditReport;
 }

@@ -1,1 +1,1 @@
-export const PASSWORD_REVEAL_SECONDS: number = 10
+export const PASSWORD_REVEAL_SECONDS: number = 30

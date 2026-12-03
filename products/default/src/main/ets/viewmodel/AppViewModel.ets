@@ -100,6 +100,10 @@ export class AppViewModel {
   @Trace unlockBlocked: boolean = false
   @Trace revision: number = 0
   @Trace recentTemplates: ItemTemplate[] = []
+  // 安全中心空态跳保险库新建：置位后由保险库首页消费一次。
+  @Trace pendingNewEntry: boolean = false
+  // 全局 EntrySheet 新建保存后的条目 uuid，供保险库首页做定位滚动。
+  @Trace lastCreatedEntryUuid: string = ''
   readonly generator: GeneratorViewModel = new GeneratorViewModel()
   readonly session: VaultSessionViewModel = new VaultSessionViewModel()
 
@@ -170,6 +174,30 @@ export class AppViewModel {
       this.generator.regenerate()
     }
     this.recordActivity()
+  }
+
+  // 安全中心空态：切到保险库并请求打开模板选择。
+  requestNewEntry(): void {
+    this.switchModule(ROUTE_VAULT)
+    this.pendingNewEntry = true
+  }
+
+  consumeNewEntryRequest(): boolean {
+    if (!this.pendingNewEntry) {
+      return false
+    }
+    this.pendingNewEntry = false
+    return true
+  }
+
+  markEntryCreated(entryUuid: string): void {
+    this.lastCreatedEntryUuid = entryUuid
+  }
+
+  consumeCreatedEntry(): string {
+    const entryUuid: string = this.lastCreatedEntryUuid
+    this.lastCreatedEntryUuid = ''
+    return entryUuid
   }
 
   async chooseLocalVault(): Promise<void> {

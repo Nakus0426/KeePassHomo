@@ -638,6 +638,13 @@ export class StageOneVaultStore {
     return ordered
   }
 
+  // 分组筛选：命中该组及全部后代组；悬空 uuid 返回自身，让筛选结果留空而不是变成「不筛选」。
+  subtreeUuids(groupUuid: string): string[] {
+    const uuids: string[] = []
+    this.collectSubtreeUuids(this.session.getDocument().groups, [groupUuid], uuids, false)
+    return uuids.length === 0 && groupUuid.length > 0 ? [groupUuid] : uuids
+  }
+
   // 默认根分组的子树覆盖全库，此时不做分组过滤，省掉一次整棵分组树的遍历。
   private acceptedGroupUuids(groupUuids: string[]): Set<string> | undefined {
     if (groupUuids.length === 0 ||

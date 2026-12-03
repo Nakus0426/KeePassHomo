@@ -1,5 +1,6 @@
 import { BusinessError } from '@kit.BasicServicesKit'
-import { FrameCallback, promptAction } from '@kit.ArkUI'
+import { FrameCallback, promptAction, UIContext, UIUtils } from '@kit.ArkUI'
+import { image } from '@kit.ImageKit'
 import { AnimationTokens, ItemTemplate, measureVp } from '@ohos/common'
 import {
   hdsMaterial,
@@ -31,16 +32,24 @@ import { AppViewModel, appViewModel } from '../../viewmodel/AppViewModel'
 import { ENTRY_FIELD_PASSWORD, ENTRY_FIELD_USERNAME } from '../../viewmodel/EntryPresentation'
 import { EntryGroupHeaderModel, EntryListItem, EntryListItemKind, EntryRowModel } from '../../viewmodel/EntryRowModel'
 import { HomeEntryListViewModel, homeEntryListViewModel } from '../../viewmodel/HomeEntryListViewModel'
-import { HomeSnapshotCause, VaultHomeViewModel, vaultHomeViewModel } from '../../viewmodel/VaultHomeViewModel'
+import {
+  FilterTransition,
+  HomeSnapshotCause,
+  VaultHomeViewModel,
+  vaultHomeViewModel,
+} from '../../viewmodel/VaultHomeViewModel'
 import { EntrySheetMode, entrySheetViewModel } from '../../viewmodel/EntrySheetViewModel'
 import { copyEntryValue } from './EntryClipboardActions'
 import { EntryDeleteDialog } from './EntryDeleteDialog'
-import { EntrySheet } from './EntrySheet'
 import { EntryTemplatePicker } from './EntryTemplatePicker'
 import { VaultEntryRow } from './VaultEntryRow'
 import { animateBatchTransition, vaultTabChrome } from './VaultTabChrome'
+import { LEVEL_TRANSITION_OFFSET_RATIO } from '../../components/GroupPickerShared'
 import { DsControlSize } from '../../components/DsControlSize'
 import { DsToastHost } from '../../components/DsToast'
+
+// 筛选切换离场截图的组件标识。
+const CONTENT_SNAPSHOT_ID: string = 'vaultHomeContent'
 
 @ComponentV2
 export struct VaultHomePage {
@@ -56,6 +65,16 @@ export struct VaultHomePage {
   private pendingRevealEntryUuid: string = ''
   @Local private fabHasAppeared: boolean = false
   @Local private batchBarHeight: number = 0
+  // 筛选切换时内容区整体横移交叉，避免列表硬切与空白割裂。
+  @Local private contentOpacity: number = 1
+  @Local private contentOffsetX: number = 0
+  // 离场层用切换前的内容截图，新旧两层同程交叉，虚拟列表重建不会露出空白。
+  @Local private outgoingSnapshot: image.PixelMap | undefined = undefined
+  @Local private outgoingOffsetX: number = 0
+  @Local private outgoingOpacity: number = 0
+  private contentWidthVp: number = 0
+  // 连续切筛选只让最后一次生效，过期的回调直接丢弃。
+  private filterSwitchToken: number = 0
   private removalToken: number = 0
   // 离场动画开始时在视口内的行：只有它们需要逐行收缩，其余离场行直接占零高度，避免整表逐行挂载。
   private visibleStart: number = 0
@@ -80,6 +99,24 @@ export struct VaultHomePage {
   aboutToDisappear(): void {
     this.list.unsubscribeHoldingHand()
     this.captureScrollOffset()
+    this.releaseOutgoing()
+  }
+
+  // 安全中心空态请求新建：切到本模块后直接打开模板选择。
+  @Monitor('app.pendingNewEntry')
+  onNewEntryRequested(): void {
+    if (this.app.consumeNewEntryRequest()) {
+      this.templatePickerVisible = true
+    }
+  }
+
+  // 全局 EntrySheet 保存新条目后，定位到该条目；写入发生在列表快照重建之前。
+  @Monitor('app.lastCreatedEntryUuid')
+  onEntryCreated(): void {
+    const entryUuid: string = this.app.consumeCreatedEntry()
+    if (entryUuid.length > 0) {
+      this.pendingRevealEntryUuid = entryUuid
+    }
   }
 
   // entries 是 rebuild 结束时整体替换的快照数组，监听它即监听重建完成。
@@ -92,13 +129,17 @@ export struct VaultHomePage {
     }
     const revealEntryUuid: string = this.pendingRevealEntryUuid
     this.pendingRevealEntryUuid = ''
-    // 筛选切换是新数据集：显式回顶并清零偏移，不播逐行离场，整表直接刷新。
+    // 筛选切换是新数据集：与风险列表同一条过渡，先淡出旧内容，再回顶刷新，最后淡入。
     if (this.home.snapshotCause === HomeSnapshotCause.Filter) {
-      this.home.scrollOffset = 0
-      if (this.list.items.length > 0) {
-        this.scroller.scrollTo({ xOffset: 0, yOffset: 0, animation: false })
+      if (!this.home.isSearching && this.sameVisibleRows()) {
+        this.list.refresh()
+        return
       }
-      this.getUIContext().animateTo(AnimationTokens.FEEDBACK_ANIMATION, () => {
+      this.home.scrollOffset = 0
+      this.switchFilterContent(() => {
+        if (this.list.items.length > 0) {
+          this.scroller.scrollTo({ xOffset: 0, yOffset: 0, animation: false })
+        }
         this.list.refresh()
       })
       return
@@ -123,6 +164,119 @@ export struct VaultHomePage {
       return
     }
     this.restoreScroll()
+  }
+
+  // 筛选切换：截取旧内容做离场层，新内容在下方反向进入，两层同程 300ms 交叉横移。
+  // 虚拟列表重建发生在离场层背后，交接时不会露出空白；截图不可用时退回单层过渡。
+  private switchFilterContent(swap: () => void): void {
+    const token: number = ++this.filterSwitchToken
+    if (this.outgoingSnapshot !== undefined) {
+      this.releaseOutgoing()
+    }
+    if (this.contentOpacity !== 1 || this.contentOffsetX !== 0) {
+      this.playSlideTransition(token, swap, undefined)
+      return
+    }
+    this.getUIContext().getComponentSnapshot().get(CONTENT_SNAPSHOT_ID,
+      (error: Error, pixelMap: image.PixelMap) => {
+        if (token !== this.filterSwitchToken) {
+          if (!error && pixelMap !== undefined) {
+            pixelMap.release()
+          }
+          return
+        }
+        this.playSlideTransition(token, swap, error ? undefined : pixelMap)
+      }, { scale: 1, waitUntilRenderFinished: true })
+  }
+
+  private releaseOutgoing(): void {
+    const snapshot: image.PixelMap | undefined = this.outgoingSnapshot
+    this.outgoingSnapshot = undefined
+    if (snapshot !== undefined) {
+      snapshot.release()
+    }
+  }
+
+  // 动画结束时只释放本次过渡持有的截图：字段已被新过渡替换时说明旧图已释放，不能重复释放。
+  private releaseSnapshot(snapshot: image.PixelMap): void {
+    if (this.outgoingSnapshot === snapshot) {
+      this.outgoingSnapshot = undefined
+      snapshot.release()
+    }
+  }
+
+  private playSlideTransition(token: number, swap: () => void,
+    snapshot: image.PixelMap | undefined): void {
+    const uiContext: UIContext = this.getUIContext()
+    // 只有带空间顺序的变化（三模式页签）横移；分组、标签、排序、清除方向不明，走原地交叉溶解。
+    const transition: FilterTransition = this.home.filterTransition
+    const directional: boolean = transition !== FilterTransition.CrossFade
+    const forward: boolean = transition === FilterTransition.Forward
+    const offset: number = directional ? this.contentWidthVp * LEVEL_TRANSITION_OFFSET_RATIO : 0
+    if (snapshot === undefined) {
+      uiContext.animateTo({
+        duration: AnimationTokens.DURATION_FAST,
+        curve: AnimationTokens.EASE_EXIT,
+        onFinish: () => {
+          if (token !== this.filterSwitchToken) {
+            return
+          }
+          swap()
+          // 新层起点必须同步落到渲染树，否则入场动画会从退场终点反向进入。
+          UIUtils.applySync(() => {
+            this.contentOffsetX = forward ? offset : -offset
+            this.contentOpacity = 0
+          })
+          uiContext.postFrameCallback(new HomeScrollFrameCallback(() => {
+            if (token !== this.filterSwitchToken) {
+              return
+            }
+            uiContext.animateTo(AnimationTokens.FEEDBACK_ANIMATION, () => {
+              this.contentOffsetX = 0
+              this.contentOpacity = 1
+            })
+          }))
+        },
+      }, () => {
+        this.contentOffsetX = forward ? -offset : offset
+        this.contentOpacity = 0
+      })
+      return
+    }
+    UIUtils.applySync(() => {
+      this.outgoingSnapshot = snapshot
+      this.outgoingOffsetX = 0
+      this.outgoingOpacity = 1
+      this.contentOffsetX = directional ? (forward ? offset : -offset) : 0
+      this.contentOpacity = directional ? 0 : 1
+    })
+    swap()
+    uiContext.animateTo({
+      duration: AnimationTokens.DURATION_FEEDBACK,
+      curve: AnimationTokens.EASE_STATE,
+      onFinish: () => this.releaseSnapshot(snapshot),
+    }, () => {
+      this.outgoingOffsetX = directional ? (forward ? -offset : offset) : 0
+      this.outgoingOpacity = 0
+      this.contentOffsetX = 0
+      this.contentOpacity = 1
+    })
+  }
+
+  // 新快照的条目顺序：与当前可见行逐一比对，一致时说明筛选结果没变，不播过渡。
+  // 逐项比较避免每次筛选都拼两条大字符串。
+  private sameVisibleRows(): boolean {
+    let index: number = 0
+    for (const item of this.list.items) {
+      if (item.kind !== EntryListItemKind.Row || item.row === undefined) {
+        continue
+      }
+      if (index >= this.home.entries.length || item.row.uuid !== this.home.entries[index].uuid) {
+        return false
+      }
+      index++
+    }
+    return index === this.home.entries.length
   }
 
   private captureScrollOffset(): void {
@@ -737,7 +891,8 @@ export struct VaultHomePage {
     })
     .onScrollStop(() => this.captureScrollOffset())
     .onReachStart(() => this.home.showChrome())
-    .transition(this.stateSwitchTransition)
+    // 筛选切换时节点是在容器全透明阶段挂载的，不再叠一层自身淡变。
+    .transition(this.contentOpacity === 0 ? TransitionEffect.IDENTITY : this.stateSwitchTransition)
   }
 
   @Builder
@@ -822,7 +977,8 @@ export struct VaultHomePage {
       left: $r('app.float.ds_space_24'),
       right: $r('app.float.ds_space_24'),
     })
-    .transition(this.stateSwitchTransition)
+    // 筛选切换时节点是在容器全透明阶段挂载的，不再叠一层自身淡变。
+    .transition(this.contentOpacity === 0 ? TransitionEffect.IDENTITY : this.stateSwitchTransition)
   }
 
   @Computed
@@ -874,7 +1030,8 @@ export struct VaultHomePage {
       left: $r('app.float.ds_space_24'),
       right: $r('app.float.ds_space_24'),
     })
-    .transition(this.stateSwitchTransition)
+    // 筛选切换时节点是在容器全透明阶段挂载的，不再叠一层自身淡变。
+    .transition(this.contentOpacity === 0 ? TransitionEffect.IDENTITY : this.stateSwitchTransition)
   }
 
   @LocalBuilder
@@ -1015,17 +1172,38 @@ export struct VaultHomePage {
               this.readonlyNotice()
             }
 
-            Column() {
-              if (this.list.items.length > 0) {
-                this.entryList()
-              } else if (this.home.hasAnyEntry) {
-                this.emptyFiltered()
-              } else {
-                this.emptyVault()
+            Stack() {
+              Column() {
+                if (this.list.items.length > 0) {
+                  this.entryList()
+                } else if (this.home.hasAnyEntry) {
+                  this.emptyFiltered()
+                } else {
+                  this.emptyVault()
+                }
+              }
+              .width('100%')
+              .height('100%')
+              .id(CONTENT_SNAPSHOT_ID)
+              .opacity(this.contentOpacity)
+              .translate({ x: this.contentOffsetX })
+
+              if (this.outgoingSnapshot !== undefined) {
+                Image(this.outgoingSnapshot)
+                  .width('100%')
+                  .height('100%')
+                  .objectFit(ImageFit.Fill)
+                  .translate({ x: this.outgoingOffsetX })
+                  .opacity(this.outgoingOpacity)
+                  .hitTestBehavior(HitTestMode.None)
               }
             }
             .width('100%')
             .layoutWeight(1)
+            .clip(true)
+            .onAreaChange((_oldValue: Area, newValue: Area) => {
+              this.contentWidthVp = Number(newValue.width)
+            })
           }
         }
         .width('100%')
@@ -1061,16 +1239,12 @@ export struct VaultHomePage {
               onDisappear: () => this.onTemplatePickerDisappeared(),
             }))
 
-          EntrySheet({
-            sheet: entrySheetViewModel,
-            onNewEntrySaved: (entryUuid: string) => {
-              this.pendingRevealEntryUuid = entryUuid
-            },
-          })
         }
       }
       .width('100%')
       .height('100%')
+      // 内容横移超出页面的部分在容器层裁掉。
+      .clip(true)
     }
     .width('100%')
     .height('100%')

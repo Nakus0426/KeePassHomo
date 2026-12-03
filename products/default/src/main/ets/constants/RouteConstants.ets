@@ -22,3 +22,5 @@ export const ROUTE_GENERATOR: string = 'generator'
 export const ROUTE_SETTINGS: string = 'settings'
 
 export const ROUTE_GROUP_MANAGER: string = 'groupManager'
+
+export const ROUTE_SECURITY_RISKS: string = 'securityRisks'

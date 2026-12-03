@@ -2,3 +2,8 @@
 export interface WelcomeParam {
   showBack: boolean
 }
+
+// 风险列表入参：只带类型筛选项（空串表示全部风险），不携带任何条目数据。
+export interface SecurityRiskListParam {
+  type: string
+}

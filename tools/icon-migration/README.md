@@ -12,6 +12,10 @@
    `products/default/src/main/ets/components/morph/StepMorphData.ets`。子路径数不一致时把每个源轮廓收拢到对勾轮廓。
 4. `generate_star_morph.py`：为收藏星形 → 实心星生成形变数据，产出
    `products/default/src/main/ets/components/morph/StarMorphData.ets`。外轮廓保持一致，内孔收拢到质心。
+5. `generate_security_icons.py`：把 `security-icons/` 下安全分类卡的 8 个双色 SVG 按
+   `security_icons.json` 的底色档位重上色，每个分类生成「语义色 / 中性」两套，
+   写入 `resources/base/media` 与 `resources/dark/media` 的 `security_*.svg`（共 32 个）。
+   源图三档灰 `#222` / `#bbb` / `#fff` 分别替换为卡内文字色、同色 40% 透明、卡片底色。
 
 ## 用法
 

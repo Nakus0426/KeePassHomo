@@ -1,0 +1,19 @@
+{
+  "source": "security-icons",
+  "icons": [
+    { "key": "breach", "file": "泄露密码.svg", "tone": "critical" },
+    { "key": "weak", "file": "弱密码.svg", "tone": "warning" },
+    { "key": "reused", "file": "重复密码.svg", "tone": "warning" },
+    { "key": "old", "file": "过期密码.svg", "tone": "hint" },
+    { "key": "expired", "file": "过期项目.svg", "tone": "warning" },
+    { "key": "duplicate", "file": "重复条目.svg", "tone": "warning" },
+    { "key": "http", "file": "不安全网址.svg", "tone": "warning" },
+    { "key": "totp", "file": "缺少TOTP.svg", "tone": "hint" }
+  ],
+  "tones": {
+    "critical": { "content": "ds_on_error_container", "background": "ds_error_container" },
+    "warning": { "content": "ds_on_warning_container", "background": "ds_warning_container" },
+    "hint": { "content": "ds_text_primary", "background": "ds_surface_high" },
+    "neutral": { "content": "ds_text_primary", "background": "ds_surface_low" }
+  }
+}

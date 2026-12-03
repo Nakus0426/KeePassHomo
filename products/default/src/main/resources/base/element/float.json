@@ -125,6 +125,10 @@
       "value": "32fp"
     },
     {
+      "name": "ds_font_display_xl",
+      "value": "48fp"
+    },
+    {
       "name": "ds_font_headline",
       "value": "22fp"
     },
