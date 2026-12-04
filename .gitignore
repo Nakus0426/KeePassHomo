@@ -15,6 +15,7 @@ oh_modules/
 .codegenie
 .deveco-cli
 .agents
+.openidea
 /sign
 /signing/*.p12
 /signing/*.p7b

@@ -15,7 +15,7 @@ import { DsMenuGroup } from '../../components/DsMenuGroup'
 import { DsMenuItem, DsMenuItemTheme } from '../../components/DsMenuItem'
 import { DsNotice, DsNoticeTone } from '../../components/DsNotice'
 import { DsStrengthMeter } from '../../components/DsStrengthMeter'
-import { dsSheetOptions } from '../../components/DsSheetOptions'
+import { dsGeneratorSheetHeight, dsResizableSheetOptions, dsSheetOptions } from '../../components/DsSheetOptions'
 import { Status } from '../../components/FormItem'
 import { IconToggleButton } from '../../components/IconToggleButton'
 import { AppViewModel, appViewModel } from '../../viewmodel/AppViewModel'
@@ -485,7 +485,6 @@ export struct EntryEditorView {
       readOnly: this.readOnly,
       invalidFieldId: this.invalidFieldId,
       active: this.sheet.mode === EntrySheetMode.Edit,
-      bottomOffset: this.bottomOffset,
       onInvalidCleared: () => this.invalidFieldId = -1,
       onActivity: () => this.viewModel.recordActivity(),
     })
@@ -814,7 +813,7 @@ export struct EntryEditorView {
     })
   }
 
-  // 选择器自带标题栏与菜单，半模态壳只配容器参数；与编辑半模态同高，故不设挡位。
+  // 选择器自带标题栏与菜单；半屏打开，可上拖展开。
   @LocalBuilder
   private groupPickerSheet() {
     DsGroupPicker({
@@ -878,6 +877,8 @@ export struct EntryEditorView {
     .edgeEffect(EdgeEffect.Spring, { alwaysEnabled: true, effectEdge: EffectEdge.START | EffectEdge.END })
     .onTouch(() => this.viewModel.recordActivity())
     .bindSheet($$this.generatorSheetVisible, this.generatorSheet(), dsSheetOptions({
+      // 生成器内容固定，按设计高度打开；不可调，不画拖拽条。
+      detents: [dsGeneratorSheetHeight(this.getUIContext())],
       onDisappear: () => this.closeGeneratorSheet(),
     }))
     .clip(false)
@@ -891,7 +892,7 @@ export struct EntryEditorView {
     }
     .width('100%')
     .height('100%')
-    .bindSheet($$this.groupPickerVisible, this.groupPickerSheet(), dsSheetOptions({
+    .bindSheet($$this.groupPickerVisible, this.groupPickerSheet(), dsResizableSheetOptions({
       onWillDismiss: (action: DismissSheetAction) => this.onGroupPickerWillDismiss(action),
       onDisappear: () => {
         this.groupPickerVisible = false

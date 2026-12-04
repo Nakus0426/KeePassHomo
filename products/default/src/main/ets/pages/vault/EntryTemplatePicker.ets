@@ -82,7 +82,9 @@ struct TemplateCard {
 // 模板选择是独立半模态：按 4.2 的选择/跳转场景例外，允许在其上再开编辑半模态。
 @ComponentV2
 export struct EntryTemplatePicker {
-  @Param bottomOffset: number = 0
+  // 内容实测高度回填给宿主，半模态按内容定高；卡片列数随宽度变化，不能写死。
+  @Event onContentHeightChange: (heightVp: number) => void = (_heightVp: number) => {
+  }
   @Event onPicked: (template: ItemTemplate) => void = () => {
   }
   // 空白条目由宿主决定对应的模板与是否计入最近使用，选择器只发意图。
@@ -93,6 +95,8 @@ export struct EntryTemplatePicker {
   private readonly app: AppViewModel = appViewModel
   // 绑定给标题栏渐变模糊：未绑定滚动容器时材质会常驻，内容还没上移就出现模糊带。
   private readonly scroller: Scroller = new Scroller()
+  // 只在尺寸真的变化时回填，滚动与面板滑动引起的位置变化不再跨组件回调。
+  private lastReportedHeightVp: number = 0
 
   aboutToAppear(): void {
     this.app.loadRecentTemplates()
@@ -147,11 +151,18 @@ export struct EntryTemplatePicker {
       .constraintSize({ maxWidth: $r('app.float.content_max_width') })
       .padding({
         top: $r('app.float.ds_space_16'),
-        bottom: this.bottomOffset > 0 ? this.bottomOffset : $r('app.float.ds_space_16'),
+        bottom: $r('app.float.ds_space_16'),
         left: $r('app.float.ds_space_16'),
         right: $r('app.float.ds_space_16'),
       })
       .alignItems(HorizontalAlign.Start)
+      .onSizeChange((_oldValue: SizeOptions, newValue: SizeOptions) => {
+        const heightVp: number = Number(newValue.height)
+        if (heightVp !== this.lastReportedHeightVp) {
+          this.lastReportedHeightVp = heightVp
+          this.onContentHeightChange(heightVp)
+        }
+      })
     }
     .width('100%')
     .height('100%')

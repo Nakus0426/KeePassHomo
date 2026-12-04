@@ -19,7 +19,7 @@ import { DsListRowMotion } from '../../components/DsListRowMotion'
 import { dsDialogOptions } from '../../components/DsDialog'
 import { DsMenuGroup } from '../../components/DsMenuGroup'
 import { DsMenuItem, DsMenuItemTheme } from '../../components/DsMenuItem'
-import { dsSheetOptions } from '../../components/DsSheetOptions'
+import { dsContentSheetHeight, dsSheetOptions } from '../../components/DsSheetOptions'
 import { DsNotice, DsNoticeTone } from '../../components/DsNotice'
 import { PASSWORD_FONT_FAMILY } from '../../constants/FontConstants'
 import { TAB_BAR_FLOAT_TOP_INSET_VP } from '../../constants/TabBarMetrics'
@@ -50,6 +50,8 @@ import { DsToastHost } from '../../components/DsToast'
 
 // 筛选切换离场截图的组件标识。
 const CONTENT_SNAPSHOT_ID: string = 'vaultHomeContent'
+// 模板选择在 390 宽两列时的内容高，只作首帧估位，实测值到达后覆盖。
+const TEMPLATE_PICKER_CONTENT_HEIGHT_VP: number = 490
 
 @ComponentV2
 export struct VaultHomePage {
@@ -59,6 +61,8 @@ export struct VaultHomePage {
   @Local private list: HomeEntryListViewModel = homeEntryListViewModel
   @Local private app: AppViewModel = appViewModel
   @Local private templatePickerVisible: boolean = false
+  // 模板卡列数随宽度变化，面板高度取内容实测值；390 宽两列时约 490。
+  @Local private templatePickerContentHeight: number = TEMPLATE_PICKER_CONTENT_HEIGHT_VP
   // 空白条目不算「选择模板」，不写入最近使用。
   @Local private pickedSkipRecent: boolean = false
   // 新建条目保存后待定位的行 uuid：只被 @Monitor 读一次，不参与渲染。
@@ -364,6 +368,11 @@ export struct VaultHomePage {
   @Computed
   get bottomAvoidHeight(): number {
     return TAB_BAR_FLOAT_TOP_INSET_VP + this.bottomGap
+  }
+
+  @Computed
+  get templatePickerDetent(): number {
+    return dsContentSheetHeight(this.getUIContext(), this.templatePickerContentHeight)
   }
 
   @Computed
@@ -1104,7 +1113,7 @@ export struct VaultHomePage {
   @Builder
   private templatePickerSheet() {
     EntryTemplatePicker({
-      bottomOffset: this.bottomAvoidHeight,
+      onContentHeightChange: (heightVp: number) => this.templatePickerContentHeight = heightVp,
       onPicked: (template: ItemTemplate) => {
         this.pickedTemplate = template
         this.templatePickerVisible = false
@@ -1230,12 +1239,8 @@ export struct VaultHomePage {
             .width(0)
             .height(0)
             .bindSheet($$this.templatePickerVisible, this.templatePickerSheet(), dsSheetOptions({
-              // 初始半屏、可上拖到接近全屏；卡片区在未展开时内部滚动。
-              detents: [SheetSize.MEDIUM, SheetSize.LARGE],
-              // 跟手期间实时刷新内容，否则新露出的部分要等吸附到挡位后才渲染。
-              scrollSizeMode: ScrollSizeMode.CONTINUOUS,
-              // 系统控制条样式与设计不符，保留自绘拖拽条。
-              dragBar: false,
+              // 按卡片行数定高；不可调，因此不画拖拽条。
+              detents: [this.templatePickerDetent],
               onDisappear: () => this.onTemplatePickerDisappeared(),
             }))
 

@@ -1,6 +1,6 @@
 import { UIContext } from '@kit.ArkUI'
-import { immersiveLayoutState } from '../state/ImmersiveLayoutState'
 import { DsBottomActionBar } from './DsBottomActionBar'
+import { dsSheetBottomInset } from './DsSheetOptions'
 import { DsButton, DsButtonTone, DsButtonVariant } from './DsButton'
 import { DsHalfModalSheet } from './DsHalfModalSheet'
 
@@ -10,12 +10,12 @@ const PICKER_TEXT_FONT_SIZE: number = 16
 const PICKER_SELECTED_FONT_SIZE: number = 20
 const PICKER_HEIGHT: number = 180
 const TIME_PICKER_WIDTH: number = 110
-// 面板高度按内容取：拖拽行 16 + 标题栏 56 + 滚动区 24+180+24 + 底栏 72。
-const DS_DATE_PICKER_SHEET_HEIGHT: number = 372
+// 面板高度按内容取：标题栏 56 + 滚动区 24+180+24 + 底栏 84；不可调，不画拖拽条。
+const DS_DATE_PICKER_SHEET_HEIGHT: number = 368
 
 // 底栏已避让系统安全区，面板高度要把这段一并计入，否则按钮会沉到手势条下方。
 export function dsDatePickerSheetHeight(uiContext: UIContext): number {
-  return DS_DATE_PICKER_SHEET_HEIGHT + uiContext.px2vp(immersiveLayoutState.bottomAvoidAreaHeightPx)
+  return DS_DATE_PICKER_SHEET_HEIGHT + dsSheetBottomInset(uiContext)
 }
 
 export enum DsDatePickerMode {

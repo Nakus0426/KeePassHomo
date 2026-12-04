@@ -6,7 +6,7 @@ import { PASSWORD_FONT_FAMILY } from '../../constants/FontConstants'
 import { EntryEditorViewModel, EntryFieldEditor } from '../../viewmodel/EntryEditorViewModel'
 import { appViewModel, AppViewModel } from '../../viewmodel/AppViewModel'
 import { DsHalfModalSheet } from '../../components/DsHalfModalSheet'
-import { dsSheetOptions } from '../../components/DsSheetOptions'
+import { dsContentSheetHeight, dsSheetOptions } from '../../components/DsSheetOptions'
 import { DsInput, DsInputVariant } from '../../components/DsInput'
 import { IconToggleButton } from '../../components/IconToggleButton'
 import { DsButton, DsButtonVariant, DsButtonTone } from '../../components/DsButton'
@@ -30,6 +30,8 @@ const FIELD_TYPE_CARD_COLUMNS: GridRowColumnOption = {
   xxl: 3,
 }
 const FIELD_TYPE_CARD_BREAKPOINTS: string[] = ['320vp', '600vp', '840vp']
+// 类型选择在 390 宽两列四行时的内容高，只作首帧估位，实测值到达后覆盖。
+const TYPE_SHEET_CONTENT_HEIGHT_VP: number = 509
 
 // 掩码上限：避免撑成多行，也不暴露密码完整长度。
 const PASSWORD_MASK_MAX: number = 12
@@ -86,12 +88,13 @@ export struct EntryCustomFields {
   @Param readOnly: boolean = false
   @Param invalidFieldId: number = -1
   @Param active: boolean = false
-  @Param bottomOffset: number = 0
   @Event onInvalidCleared: () => void = () => {
   }
   @Event onActivity: () => void = () => {
   }
   @Local private typeSheetVisible: boolean = false
+  // 卡片列数随宽度变化，面板高度取内容实测值。
+  @Local private typeSheetContentHeight: number = TYPE_SHEET_CONTENT_HEIGHT_VP
   // 名称与值各自独立编辑：-1 表示该行不在编辑态。
   @Local private editingNameFieldId: number = -1
   @Local private editingValueFieldId: number = -1
@@ -127,6 +130,11 @@ export struct EntryCustomFields {
   @Computed
   get customFields(): EntryFieldEditor[] {
     return this.editor.customFields()
+  }
+
+  @Computed
+  private get typeSheetDetent(): number {
+    return dsContentSheetHeight(this.getUIContext(), this.typeSheetContentHeight)
   }
 
   private openTypeSheet(): void {
@@ -691,11 +699,17 @@ export struct EntryCustomFields {
       .constraintSize({ maxWidth: $r('app.float.content_max_width') })
       .padding({
         top: $r('app.float.ds_space_16'),
-        bottom: this.bottomOffset > 0 ? this.bottomOffset : $r('app.float.ds_space_16'),
+        bottom: $r('app.float.ds_space_16'),
         left: $r('app.float.ds_space_16'),
         right: $r('app.float.ds_space_16'),
       })
       .alignItems(HorizontalAlign.Start)
+      .onSizeChange((_oldValue: SizeOptions, newValue: SizeOptions) => {
+        const heightVp: number = Number(newValue.height)
+        if (heightVp !== this.typeSheetContentHeight) {
+          this.typeSheetContentHeight = heightVp
+        }
+      })
     }
     .width('100%')
     .height('100%')
@@ -729,11 +743,8 @@ export struct EntryCustomFields {
     .width('100%')
     .alignItems(HorizontalAlign.Start)
     .bindSheet($$this.typeSheetVisible, this.typeSheet(), dsSheetOptions({
-      detents: [SheetSize.MEDIUM, SheetSize.LARGE],
-      // 默认 FOLLOW_DETENT 只在跟手结束后重排内容，多挡位拖动时会看到内容截断与松手跳变。
-      scrollSizeMode: ScrollSizeMode.CONTINUOUS,
-      // 系统控制条样式与设计不符，保留 DsHalfModalSheet 自绘拖拽条。
-      dragBar: false,
+      // 按卡片行数定高；不可调，因此不画拖拽条。
+      detents: [this.typeSheetDetent],
       onDisappear: () => this.onTypeSheetDisappear(),
     }))
   }

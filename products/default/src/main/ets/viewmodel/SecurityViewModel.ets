@@ -1,4 +1,5 @@
 import {
+  AUDIT_CATEGORY_ORDER,
   AuditCategorySummary,
   AuditFinding,
   AuditIssueType,
@@ -28,12 +29,26 @@ export interface SecurityCategoryRow {
   enabled: boolean
 }
 
-export interface SecurityRiskRow {
+// 审计原始结果：一条 finding 一项风险，可能多条指向同一个条目。
+interface SecurityRiskFinding {
   id: string
   entryUuid: string
   type: AuditIssueType
   title: string
   evidence: string
+  severity: AuditSeverity
+  groupUuid: string
+  lastModifiedAt: number
+}
+
+// 列表一行对应一个条目：该条目在当前筛选下的全部风险合并进同一行。
+export interface SecurityRiskRow {
+  id: string
+  entryUuid: string
+  title: string
+  // 最高优先级的一条证据；其余条数由 moreCount 表达。
+  evidence: string
+  moreCount: number
   severity: AuditSeverity
   groupUuid: string
   lastModifiedAt: number
@@ -47,6 +62,27 @@ export interface SecurityRiskFilters {
 }
 
 const AUDIT: LocalSecurityAuditService = new LocalSecurityAuditService()
+
+function severityRank(severity: AuditSeverity): number {
+  switch (severity) {
+    case AuditSeverity.Critical:
+      return 0
+    case AuditSeverity.Warning:
+      return 1
+    default:
+      return 2
+  }
+}
+
+function typeRank(type: AuditIssueType): number {
+  return AUDIT_CATEGORY_ORDER.indexOf(type)
+}
+
+// 合并行的证据优先级：先比严重度，同严重度按分类顺序取更靠前的一条。
+function isHigherPriority(finding: SecurityRiskFinding, severity: AuditSeverity, type: AuditIssueType): boolean {
+  const severityDelta: number = severityRank(finding.severity) - severityRank(severity)
+  return severityDelta !== 0 ? severityDelta < 0 : typeRank(finding.type) < typeRank(type)
+}
 
 // 类型 → 名称：概览卡片与类型筛选菜单共用同一份映射。
 export function issueTypeLabel(type: AuditIssueType): Resource {
@@ -100,7 +136,7 @@ export class SecurityViewModel {
   @Trace scannedEntries: number = 0
   @Trace scannedAt: number = 0
   @Trace categories: SecurityCategoryRow[] = []
-  @Trace findings: SecurityRiskRow[] = []
+  @Trace findings: SecurityRiskFinding[] = []
   @Trace totalFindings: number = 0
 
   // 每次进入安全中心或保险库数据变化后重扫；本地审计为毫秒级，不做持久化。
@@ -154,7 +190,7 @@ export class SecurityViewModel {
         enabled: active,
       }
     })
-    this.findings = report.findings.map((finding: AuditFinding): SecurityRiskRow => {
+    this.findings = report.findings.map((finding: AuditFinding): SecurityRiskFinding => {
       const entry: VaultEntry = stageOneVaultStore.entry(finding.entryUuid)
       return {
         id: finding.id,
@@ -181,9 +217,10 @@ export class SecurityViewModel {
   }
 
   // 风险列表筛选：严重度、类型与分组叠加；预设类型从概览行带入。
+  // 结果按条目合并：同一条目在当前筛选下只占一行，证据取优先级最高的一条，其余计入 moreCount。
   filteredFindings(filters: SecurityRiskFilters): SecurityRiskRow[] {
     const groups: Set<string> = new Set(filters.groupUuids)
-    return this.findings.filter((row: SecurityRiskRow) => {
+    const visible: SecurityRiskFinding[] = this.findings.filter((row: SecurityRiskFinding) => {
       if (filters.severity !== undefined && row.severity !== filters.severity) {
         return false
       }
@@ -192,6 +229,36 @@ export class SecurityViewModel {
       }
       return groups.size === 0 || groups.has(row.groupUuid)
     })
+    const rows: SecurityRiskRow[] = []
+    const indexByEntry: Map<string, number> = new Map()
+    // 每行当前证据对应的类型，用于同严重度时按分类顺序挑证据；不进入行模型，列表不展示类型。
+    const topTypes: AuditIssueType[] = []
+    for (const finding of visible) {
+      const index: number | undefined = indexByEntry.get(finding.entryUuid)
+      if (index === undefined) {
+        indexByEntry.set(finding.entryUuid, rows.length)
+        topTypes.push(finding.type)
+        rows.push({
+          id: finding.entryUuid,
+          entryUuid: finding.entryUuid,
+          title: finding.title,
+          evidence: finding.evidence,
+          moreCount: 0,
+          severity: finding.severity,
+          groupUuid: finding.groupUuid,
+          lastModifiedAt: finding.lastModifiedAt,
+        })
+        continue
+      }
+      const row: SecurityRiskRow = rows[index]
+      row.moreCount++
+      if (isHigherPriority(finding, row.severity, topTypes[index])) {
+        row.severity = finding.severity
+        row.evidence = finding.evidence
+        topTypes[index] = finding.type
+      }
+    }
+    return rows
   }
 }
 

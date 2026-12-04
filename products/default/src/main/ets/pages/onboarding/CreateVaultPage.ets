@@ -10,7 +10,7 @@ import { DsField } from '../../components/DsField'
 import { DsHalfModalSheet } from '../../components/DsHalfModalSheet'
 import { DsInput, DsInputTone } from '../../components/DsInput'
 import { DsPageHeader } from '../../components/DsPageHeader'
-import { dsSheetOptions } from '../../components/DsSheetOptions'
+import { dsGeneratorSheetHeight, dsSheetOptions } from '../../components/DsSheetOptions'
 import { IconToggleButton } from '../../components/IconToggleButton'
 import { dsNavPageTitleBarOptions } from '../../components/DsPageTitleBar'
 import { DsSegmentedSwitch, DsSegmentedSwitchItem, DsSegmentedSwitchSlot } from '../../components/DsSegmentedSwitch'
@@ -710,6 +710,8 @@ export struct CreateVaultPage {
     .hideBackButton(true)
     .backgroundColor($r('app.color.ds_surface_canvas'))
     .bindSheet($$this.generatorSheetVisible, this.generatorSheet(), dsSheetOptions({
+      // 生成器内容固定，按设计高度打开；不可调，不画拖拽条。
+      detents: [dsGeneratorSheetHeight(this.getUIContext())],
       topBorder: true,
       onDisappear: () => this.closeGenerator(),
     }))

@@ -13,7 +13,7 @@ import { DsSegmentedSwitch, DsSegmentedSwitchItem } from '../../components/DsSeg
 import { DsTag, DsTagSize, DsTagTone } from '../../components/DsTag'
 import { DsGroupPicker, GroupPickerSource } from '../../components/DsGroupPicker'
 import { createGroupFromPicker } from './GroupPickerActions'
-import { dsSheetOptions } from '../../components/DsSheetOptions'
+import { dsResizableSheetOptions, dsSheetOptions } from '../../components/DsSheetOptions'
 import { DsControlSize } from '../../components/DsControlSize'
 import { VaultSortField, VaultTagOption } from '../../model/StageOneVaultStore'
 import { dsTagFilterSheetHeight, TagFilterSheet } from './TagFilterSheet'
@@ -436,7 +436,7 @@ struct VaultFilter {
       // Area 宽高本身以 vp 计，不要再做 px→vp 换算。
       this.filterWidthVp = Number(newValue.width)
     })
-    .bindSheet($$this.groupPickerVisible, this.groupPickerSheet(), dsSheetOptions({
+    .bindSheet($$this.groupPickerVisible, this.groupPickerSheet(), dsResizableSheetOptions({
       onWillDismiss: (action: DismissSheetAction) => this.onGroupPickerWillDismiss(action),
       onDisappear: () => {
         this.groupPickerVisible = false

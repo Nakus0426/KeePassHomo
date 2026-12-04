@@ -16,7 +16,7 @@
 职责边界：
 
 - 负责 `HdsNavigation` 标题栏容器：`HdsNavigationTitleMode.MODAL` + `ScrollEffectType.GRADIENT_BLUR` + `hdsMaterial.MaterialType.ADAPTIVE`。
-- 按 pen 自绘顶部拖拽条（16 高行内 36×2，`ds_outline_variant`）：系统 `dragBar` 在 MODAL 标题栏下不显示，但保留其手势区域（`dsSheetOptions()` 里 `dragBar: true`），拖动顶部即可调整高度/关闭。
+- 按 pen 自绘顶部拖拽条（16 高行内 36×2，`ds_outline_variant`），只给可调高度的面板（分组选择）；`showHandle` 默认 `false`，固定高度面板不画，避免暗示可以调整高度。系统 `dragBar` 在多挡位下默认显示，样式不受设计系统控制，由宿主传 `dragBar: false` 关掉。
 - 拖拽条必须画在标题栏 `stackBuilder` 内部（`titleBarContent` 的第一行），与标题栏共用同一层渐变模糊材质；放在标题栏外会与标题栏出现底色断层。沉浸式预览（`contentBehindTitleBar: true`）不画拖拽条。
 - 默认标题栏内容为 `DsPageHeader`（`headerSize: Small`，图标按钮与所有页头一致为 44vp/20vp）。
 - `titleBarBottomBuilder` 承载标题栏底部扩展区（如搜索行 + 面包屑），由 HDS 计入标题栏高度并一起悬浮。
@@ -28,6 +28,7 @@
 | 属性 | 类型 | 说明 |
 |---|---|---|
 | `title` | `ResourceStr` | 标题文案（普通标题栏用）。 |
+| `showHandle` | `boolean` | 是否画拖拽条，默认 `false`；只有可调高度的面板（分组选择）传 `true`。 |
 | `showBack` / `onBack` | `boolean` / `() => void` | 是否显示返回按钮及回调。 |
 | `actions` | `DsPageHeaderAction[]` | 右侧图标动作（关闭/保存/确认等）。 |
 | `titleBarBuilder` | `@BuilderParam` | 整条自定义标题栏（如分组选择带搜索栏）；传了则忽略 title/showBack/actions。 |
@@ -194,9 +195,12 @@ DsGroupPicker({
 - 只有沉浸式预览开 `contentBehindTitleBar: true`，并在内容里用 `topOffset` 填充上探底色；普通面板保持默认。
 - `titleBarBuilder` / `bodyBuilder` / `bottomBarBuilder` 必须传 `@LocalBuilder` 方法引用，不要在箭头函数里直接构造自定义组件；详见 `docs/arkui-builder-slot.md`。
 - 底部操作区高度必须由 `DsBottomActionBar.onHeightChange` 实测回填内容的 `padding.bottom`；详见 `docs/arkui-bottom-action-bar.md`。
-- 高度由宿主 `bindSheet` 决定（`detents`/`height`）：固定挡位用默认 / `MEDIUM` / `LARGE`，需要「刚好放下内容」时也可以用百分比或数值挡位。模板选择器取 `[MEDIUM, LARGE]` 两档，初始半屏、可上拖展开，未展开时卡片区内部滚动。
-- 多档位 `detents`（如 `[MEDIUM, LARGE]`）会让系统显示自己的控制条，样式不受设计系统控制，且与自绘拖拽条叠成两根：用 `dsSheetOptions({ dragBar: false })` 关掉系统那根，保留 `DsHalfModalSheet` 自绘的。
-- 多档位拖拽时，内容刷新时机由 `scrollSizeMode` 决定，默认 `FOLLOW_DETENT`——拖动过程中新露出的区域**不会渲染**，要等吸附到目标挡位才出内容。需要跟手实时展开时传 `scrollSizeMode: ScrollSizeMode.CONTINUOUS`（官方提示该模式对内容渲染性能要求更高，builder 内避免重活）。模板选择器踩过这个坑。
+- 高度分三类，宿主 `bindSheet` 按类配置：
+  - **全高固定**：条目预览/编辑，不传 `detents`（官方默认 `LARGE`），内容内部滚动。
+  - **自适应固定**：日期、SSH、模板、字段类型、标签筛选、密码生成器，传单一计算挡位 `[height]`；高度 = 标题栏 + 内容（+ 底部安全区）。模板/字段类型由内容 `onAreaChange` 实测回填，卡片列数变化时自动收敛；SSH 固定 `430`，两个页签同高、切换不跳，并留出 24 的底栏前间距；其余用 `dsAdaptiveSheetHeight()` / `dsGeneratorSheetHeight()` 计算。不可调，不画拖拽条。
+  - **可调两挡**：只有分组选择，宿主统一用 `dsResizableSheetOptions()`（内部固定 `[MEDIUM, LARGE]` + `CONTINUOUS` + `dragBar: false`），并传 `showHandle: true`。
+- 多档位 `detents`（当前只有分组选择）会让系统显示自己的控制条，样式不受设计系统控制，且与自绘拖拽条叠成两根：用 `dsSheetOptions({ dragBar: false })` 关掉系统那根，保留 `DsHalfModalSheet` 自绘的。
+- 多档位拖拽时，内容刷新时机由 `scrollSizeMode` 决定，默认 `FOLLOW_DETENT`——拖动过程中新露出的区域**不会渲染**，要等吸附到目标挡位才出内容。需要跟手实时展开时传 `scrollSizeMode: ScrollSizeMode.CONTINUOUS`（官方提示该模式对内容渲染性能要求更高，builder 内避免重活）。分组选择使用 `CONTINUOUS`。
 - **不要用 `SheetSize.FIT_CONTENT`**：自适应高度要求 builder 根节点由内容决定，而本壳的根是 `HdsNavigation`，它和内容里的 `Scroll` 在无界高度下都会撑满可用空间，实测面板被撑到接近 `LARGE`（底部大片空白）。HDS 外壳与 FIT_CONTENT 不兼容。
 
 ## 已接入位置

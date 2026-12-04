@@ -22,12 +22,15 @@ import { DsMenuItem } from '../../components/DsMenuItem'
 import { DsNotice, DsNoticeTone } from '../../components/DsNotice'
 import { DsToastHost } from '../../components/DsToast'
 import { copyEntryValue } from './EntryClipboardActions'
-import { dsSheetOptions } from '../../components/DsSheetOptions'
+import { dsAdaptiveSheetHeight, dsSheetOptions } from '../../components/DsSheetOptions'
 import { pickFiles, UserCancelledError } from '../../model/DocumentPicker'
 
 // 单条密钥文本上限：PEM 最大档 RSA8192 也远小于此值，用于拦住误粘贴的大文件。
 const SSH_KEY_MAX_BYTES: number = 64 * 1024
 const MENU_TARGET_SPACE: number = 8
+// RSA 页签内容高 350；再留 24 的底栏前间距，两个页签共用同一高度。
+const SSH_GENERATOR_CONTENT_HEIGHT_VP: number = 350
+const SSH_GENERATOR_BOTTOM_GAP_VP: number = 24
 
 function sshKeyFileName(sourceName: string, inspection: SshKeyInspection): string {
   if (sourceName.length > 0) {
@@ -462,7 +465,9 @@ export struct EntrySshKeysField {
     .width('100%')
     .alignItems(HorizontalAlign.Start)
     .bindSheet($$this.generateSheetVisible, this.generateSheet(), dsSheetOptions({
-      detents: [SheetSize.MEDIUM],
+      // 两个页签共用 RSA 高度；不可调，因此不画拖拽条。
+      detents: [dsAdaptiveSheetHeight(this.getUIContext(),
+        SSH_GENERATOR_CONTENT_HEIGHT_VP + SSH_GENERATOR_BOTTOM_GAP_VP)],
       onDisappear: () => this.generateSheetVisible = false,
     }))
   }

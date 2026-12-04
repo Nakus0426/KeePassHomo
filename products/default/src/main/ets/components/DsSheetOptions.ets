@@ -1,4 +1,7 @@
-import { LengthMetrics } from '@kit.ArkUI'
+import { LengthMetrics, UIContext } from '@kit.ArkUI'
+import { measureVp } from '@ohos/common'
+import { immersiveLayoutState } from '../state/ImmersiveLayoutState'
+import { dsBottomActionBarHeight } from './DsBottomActionBar'
 
 const SHEET_RADIUS: LengthMetrics = LengthMetrics.vp(0)
 const TOP_BORDER_WIDTH: LengthMetrics = LengthMetrics.vp(1)
@@ -19,6 +22,45 @@ export interface DsSheetOptionsParams {
   // 多档位时系统控制条会与该页自绘拖拽条叠加，且样式不受设计系统控制；置 false 只显示自绘那根。
   dragBar?: boolean
   keyboardAvoidMode?: SheetKeyboardAvoidMode
+}
+
+// 自适应半模态高度：标题栏 + 内容 + 额外底部。内容里已含悬浮底栏高度时 extraBottomVp 传 0。
+export function dsAdaptiveSheetHeight(uiContext: UIContext, contentVp: number, extraBottomVp: number = 0): number {
+  return measureVp(uiContext, $r('app.float.ds_page_header_height_sm')) + contentVp + extraBottomVp
+}
+
+// 底部手势区高度：没有悬浮底栏的自适应面板由面板自身留出。
+export function dsSheetBottomInset(uiContext: UIContext): number {
+  return uiContext.px2vp(immersiveLayoutState.bottomAvoidAreaHeightPx)
+}
+
+// 无底栏的自适应面板：标题栏 + 内容 + 底部手势区。
+export function dsContentSheetHeight(uiContext: UIContext, contentVp: number): number {
+  return dsAdaptiveSheetHeight(uiContext, contentVp, dsSheetBottomInset(uiContext))
+}
+
+// 密码生成器正文固定：预览 240 + 页签与参数 212；底栏高度复用 DsBottomActionBar 的公式。
+const GENERATOR_SHEET_BODY_HEIGHT_VP: number = 452
+
+export function dsGeneratorSheetHeight(uiContext: UIContext): number {
+  return dsAdaptiveSheetHeight(uiContext, GENERATOR_SHEET_BODY_HEIGHT_VP,
+    dsBottomActionBarHeight(uiContext, measureVp(uiContext, $r('app.float.ds_button_height'))))
+}
+
+// 分组选择专用：MEDIUM ↔ LARGE 两挡，拖拽条由 DsHalfModalSheet 自绘。
+export interface DsResizableSheetParams {
+  onWillDismiss: Callback<DismissSheetAction>
+  onDisappear: () => void
+}
+
+export function dsResizableSheetOptions(params: DsResizableSheetParams): SheetOptions {
+  return dsSheetOptions({
+    detents: [SheetSize.MEDIUM, SheetSize.LARGE],
+    scrollSizeMode: ScrollSizeMode.CONTINUOUS,
+    dragBar: false,
+    onWillDismiss: params.onWillDismiss,
+    onDisappear: params.onDisappear,
+  })
 }
 
 // 全项目半模态统一容器参数：直角面板 + 设计系统面底 + 无系统关闭按钮。

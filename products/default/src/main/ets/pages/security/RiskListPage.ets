@@ -9,7 +9,6 @@ import {
 } from '@ohos/common'
 import { HideMode, HdsNavDestination } from '@kit.UIDesignKit'
 import { DsButton, DsButtonTone, DsButtonVariant } from '../../components/DsButton'
-import { EntryAvatar } from '../../components/EntryAvatar'
 import { DsContextMenu, dsMenuOptions } from '../../components/DsContextMenu'
 import { DsControlSize } from '../../components/DsControlSize'
 import { DsGroupPicker, GroupPickerSource } from '../../components/DsGroupPicker'
@@ -17,9 +16,9 @@ import { LEVEL_TRANSITION_OFFSET_RATIO } from '../../components/GroupPickerShare
 import { DsMenuItem } from '../../components/DsMenuItem'
 import { DsPageHeader } from '../../components/DsPageHeader'
 import { dsNavPageTitleBarOptions } from '../../components/DsPageTitleBar'
+import { DsRiskRow } from '../../components/DsRiskRow'
 import { DsSegmentedSwitch, DsSegmentedSwitchItem } from '../../components/DsSegmentedSwitch'
-import { dsSheetOptions } from '../../components/DsSheetOptions'
-import { DsTag, DsTagSize } from '../../components/DsTag'
+import { dsResizableSheetOptions } from '../../components/DsSheetOptions'
 import { TAB_BAR_FLOAT_TOP_INSET_VP } from '../../constants/TabBarMetrics'
 import { stageOneVaultStore } from '../../model/StageOneVaultStore'
 import { appRouter } from '../../navigation/AppRouter'
@@ -34,7 +33,7 @@ import {
   SecurityViewModel,
 } from '../../viewmodel/SecurityViewModel'
 import { createGroupFromPicker } from '../vault/GroupPickerActions'
-import { relativeTime, severityLabel, severityTone } from './SecurityPresentation'
+import { relativeTime, severityLabel, severityRowTone } from './SecurityPresentation'
 
 const SEVERITY_FILTERS: Array<AuditSeverity | undefined> = [
   undefined,
@@ -119,10 +118,11 @@ export struct RiskListPage {
     })
   }
 
+  // 标题随类型筛选变化：未筛选为「全部风险」，否则为当前类型名。
   @Computed
-  get currentTypeText(): ResourceStr {
+  get currentTitle(): ResourceStr {
     return this.typeFilter === undefined
-      ? $r('app.string.security_filter_all_types')
+      ? $r('app.string.security_risk_list_title')
       : issueTypeLabel(this.typeFilter)
   }
 
@@ -265,6 +265,15 @@ export struct RiskListPage {
     this.switchFilters(this.severityIndex, this.typeFilter, stageOneVaultStore.subtreeUuids(groupUuid), false)
   }
 
+  // 与保险库首页一致：返回键、边缘返回手势先交给选择器退回上一层，其余原因按默认关闭。
+  private onGroupPickerWillDismiss(action: DismissSheetAction): void {
+    const backHandler: (() => boolean) | undefined = this.groupPickerBackHandler
+    if (action.reason === DismissReason.PRESS_BACK && backHandler !== undefined && backHandler()) {
+      return
+    }
+    action.dismiss()
+  }
+
   @Builder
   private typeMenuHeader() {
     Column({ space: $r('app.float.ds_space_2') }) {
@@ -272,7 +281,7 @@ export struct RiskListPage {
         .fontSize($r('app.float.ds_font_body'))
         .fontWeight(600)
         .fontColor($r('app.color.ds_text_primary'))
-      Text(this.currentTypeText)
+      Text($r('app.string.security_filter_type_hint'))
         .fontSize($r('app.float.ds_font_label_sm'))
         .fontColor($r('app.color.ds_text_secondary'))
     }
@@ -285,16 +294,47 @@ export struct RiskListPage {
     .backgroundColor($r('app.color.ds_surface_low'))
   }
 
+  // 与保险库首页排序菜单一致：当前类型在行末显示 primary 勾选，其余行留空。
+  @LocalBuilder
+  private typeRow(label: Resource, type: AuditIssueType | undefined) {
+    Row() {
+      Text(label)
+        .fontSize($r('app.float.ds_font_body'))
+        .fontColor($r('app.color.ds_text_primary'))
+        .maxLines(1)
+
+      Blank()
+
+      if (this.typeFilter === type) {
+        SymbolGlyph($r('app.string.symbol_check'))
+          .fontSize($r('app.float.ds_icon_sm'))
+          .fontColor([$r('app.color.ds_primary')])
+          .foregroundColor($r('app.color.ds_primary'))
+      }
+    }
+    .width('100%')
+    .height('100%')
+    .padding({
+      left: $r('app.float.ds_space_16'),
+      right: $r('app.float.ds_space_16'),
+    })
+    .alignItems(VerticalAlign.Center)
+  }
+
   @LocalBuilder
   private typeMenuContent() {
     Column() {
       DsMenuItem({
-        label: $r('app.string.security_filter_all_types'),
+        customRow: () => {
+          this.typeRow($r('app.string.security_filter_all_types'), undefined)
+        },
         onAction: () => this.selectType(undefined),
       })
       ForEach(AUDIT_CATEGORY_ORDER, (type: AuditIssueType) => {
         DsMenuItem({
-          label: issueTypeLabel(type),
+          customRow: () => {
+            this.typeRow(issueTypeLabel(type), type)
+          },
           onAction: () => this.selectType(type),
         })
       }, (type: AuditIssueType) => type)
@@ -317,7 +357,7 @@ export struct RiskListPage {
   @Builder
   private pageHeader() {
     DsPageHeader({
-      title: $r('app.string.security_risk_list_title'),
+      title: this.currentTitle,
       showBack: true,
       onBack: () => appRouter.pop(),
     })
@@ -375,55 +415,15 @@ export struct RiskListPage {
   // Repeat 的模板只整体接收 RepeatItem，节点复用时渲染和事件都跟踪当前条目。
   @LocalBuilder
   private riskRow(item: RepeatItem<SecurityRiskRow>) {
-    Row({ space: $r('app.float.ds_space_md') }) {
-      // 与条目行同一头像组件：方形、36、ds_surface_high 底、首字规则一致。
-      EntryAvatar({
-        title: item.item.title,
-        square: true,
-        avatarSize: 36,
-        initialsFontSize: $r('app.float.ds_font_label_sm'),
-        initialsFontWeight: 600,
-      })
-
-      Column({ space: $r('app.float.ds_space_2') }) {
-        Row({ space: $r('app.float.ds_space_sm') }) {
-          Text(item.item.title)
-            .fontSize($r('app.float.ds_font_title'))
-            .fontWeight(600)
-            .fontColor($r('app.color.ds_text_primary'))
-            .maxLines(1)
-            .textOverflow({ overflow: TextOverflow.Ellipsis })
-            .layoutWeight(1)
-          DsTag({
-            text: severityLabel(item.item.severity),
-            tone: severityTone(item.item.severity),
-            tagSize: DsTagSize.Small,
-          })
-        }
-        .width('100%')
-
-        Row({ space: $r('app.float.ds_space_sm') }) {
-          Text(item.item.evidence)
-            .fontSize($r('app.float.ds_font_body_sm'))
-            .fontColor($r('app.color.ds_text_secondary'))
-            .maxLines(1)
-            .textOverflow({ overflow: TextOverflow.Ellipsis })
-            .layoutWeight(1)
-          Text(relativeTime(item.item.lastModifiedAt, this.now))
-            .fontSize($r('app.float.ds_font_label_sm'))
-            .fontColor($r('app.color.ds_text_tertiary'))
-        }
-        .width('100%')
-      }
-      .layoutWeight(1)
-      .alignItems(HorizontalAlign.Start)
-    }
-    .width('100%')
-    .padding({
-      top: $r('app.float.ds_space_md'), bottom: $r('app.float.ds_space_md'),
-      left: $r('app.float.ds_gutter'), right: $r('app.float.ds_gutter'),
+    DsRiskRow({
+      title: item.item.title,
+      evidence: item.item.evidence,
+      moreCount: item.item.moreCount,
+      timeText: relativeTime(item.item.lastModifiedAt, this.now),
+      severityText: severityLabel(item.item.severity),
+      tone: severityRowTone(item.item.severity),
+      onRowClick: () => this.openEntry(item.item),
     })
-    .onClick(() => this.openEntry(item.item))
   }
 
   // 筛选无结果：保留标题栏筛选行，内容区给插画 + 说明 + 清除筛选，与保险库的空筛选态同一读法。
@@ -543,11 +543,13 @@ export struct RiskListPage {
         Stack()
           .width(0)
           .height(0)
-          .bindSheet($$this.groupPickerVisible, this.groupPickerSheet(), dsSheetOptions({
-            detents: [SheetSize.MEDIUM, SheetSize.LARGE],
-            scrollSizeMode: ScrollSizeMode.CONTINUOUS,
-            dragBar: false,
-            onDisappear: () => this.groupPickerVisible = false,
+          // 与保险库首页同参数：半屏打开、可上拖展开，返回键先退选择器层级。
+          .bindSheet($$this.groupPickerVisible, this.groupPickerSheet(), dsResizableSheetOptions({
+            onWillDismiss: (action: DismissSheetAction) => this.onGroupPickerWillDismiss(action),
+            onDisappear: () => {
+              this.groupPickerVisible = false
+              this.groupPickerBackHandler = undefined
+            },
           }))
       }
       .width('100%')

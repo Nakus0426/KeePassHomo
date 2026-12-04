@@ -1,16 +1,16 @@
 import { AuditSeverity } from '@ohos/common'
 import { ResUtil } from '@pura/harmony-utils'
-import { DsTagTone } from '../../components/DsTag'
+import { DsRiskRowTone } from '../../components/DsRiskRow'
 
-// 严重度 → Tag 语气：严重 error、警告 warning、提示 default，与设计稿一致。
-export function severityTone(severity: AuditSeverity): DsTagTone {
+// 严重度 → 行内文字语气：严重 error、警告 warning、提示 tertiary，与设计稿一致。
+export function severityRowTone(severity: AuditSeverity): DsRiskRowTone {
   switch (severity) {
     case AuditSeverity.Critical:
-      return DsTagTone.Error
+      return DsRiskRowTone.Severe
     case AuditSeverity.Warning:
-      return DsTagTone.Warning
+      return DsRiskRowTone.Warning
     default:
-      return DsTagTone.Default
+      return DsRiskRowTone.Hint
   }
 }
 

@@ -641,6 +641,8 @@ export struct DsGroupPicker {
   build() {
     DsHalfModalSheet({
       title: $r('app.string.select_group'),
+      // 分组树长度没有上限，是唯一可调高度的面板。
+      showHandle: true,
       closeEnabled: !this.busy,
       actions: this.headerActions(),
       onClose: () => this.onClose(),

@@ -117,6 +117,10 @@
       "value": "按类型筛选"
     },
     {
+      "name": "security_filter_type_hint",
+      "value": "只显示所选类型的风险"
+    },
+    {
       "name": "security_filter_group",
       "value": "按分组筛选"
     },
