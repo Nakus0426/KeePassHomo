@@ -34,7 +34,7 @@ export struct DsMenuItem {
   }
 
   private iconColor(): ResourceColor {
-    return this.theme === DsMenuItemTheme.Default ? $r('app.color.ds_text_secondary') : this.contentColor()
+    return this.theme === DsMenuItemTheme.Default ? $r('app.color.ds_text_level_secondary') : this.contentColor()
   }
 
   build() {

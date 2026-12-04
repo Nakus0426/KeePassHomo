@@ -34,7 +34,7 @@ function generatorSettingLabel(label: ResourceStr, description: ResourceStr | un
     if (description !== undefined) {
       Text(description)
         .fontSize($r('app.float.ds_font_micro'))
-        .fontColor($r('app.color.ds_text_tertiary'))
+        .fontColor($r('app.color.ds_text_level_tertiary'))
         .fontFamily(PASSWORD_FONT_FAMILY)
     }
   }
@@ -107,7 +107,7 @@ struct GeneratorSegmentRow {
       Text(this.label)
         .fontSize($r('app.float.ds_font_label_sm'))
         .fontWeight(600)
-        .fontColor($r('app.color.ds_text_tertiary'))
+        .fontColor($r('app.color.ds_text_level_tertiary'))
         .letterSpacing(SETTING_LABEL_LETTER_SPACING)
 
       DsSegmentedSwitch({
@@ -436,7 +436,7 @@ export struct GeneratorContent {
         Text($r('app.string.generate_result'))
           .fontSize($r('app.float.ds_font_micro'))
           .fontWeight(600)
-          .fontColor($r('app.color.ds_text_tertiary'))
+          .fontColor($r('app.color.ds_text_level_tertiary'))
           .fontFamily(PASSWORD_FONT_FAMILY)
           .letterSpacing(1.2)
 
@@ -470,7 +470,7 @@ export struct GeneratorContent {
           .width('100%')
           .maxLines(2)
           .fontSize($r('app.float.ds_font_title_md'))
-          .fontColor($r('app.color.ds_text_secondary'))
+          .fontColor($r('app.color.ds_text_level_secondary'))
           .textAlign(TextAlign.Start)
       }
 

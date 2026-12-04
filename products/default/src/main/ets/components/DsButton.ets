@@ -5,7 +5,6 @@ import { DsControlSize } from './DsControlSize'
 import { DsColorLadder } from './DsColorLadder'
 import { DsLoadingIndicator, DsLoadingIndicatorSize } from './DsLoadingIndicator'
 
-
 export enum DsButtonVariant {
   Filled = 'filled',
   Dashed = 'dashed',
@@ -203,7 +202,7 @@ export struct DsButton {
       return DsButton.TONE_TABLE[this.tone]!.onColor
     }
     return this.tone === DsButtonTone.Default || this.tone === DsButtonTone.Tonal
-      ? $r('app.color.ds_on_surface_variant') : this.toneBaseColor
+      ? $r('app.color.ds_text_level_secondary') : this.toneBaseColor
   }
 
   @Computed

@@ -257,7 +257,7 @@ export struct UnlockPage {
       iconOnly: true,
       leadingIcon: $r('app.string.symbol_swap_horiz'),
       iconSizeOverride: $r('app.float.ds_icon_md'),
-      iconColorOverride: $r('app.color.ds_on_surface_variant'),
+      iconColorOverride: $r('app.color.ds_text_level_secondary'),
       accessibilityLabelResource: $r('app.string.choose_another_vault'),
       onTap: () => {
         if (this.credentialsDisabled) {
@@ -307,7 +307,7 @@ export struct UnlockPage {
               this.viewModel.formatMinute(this.viewModel.currentModifiedAt())))
               .fontSize($r('app.float.ds_font_label_sm'))
               .fontFamily(PASSWORD_FONT_FAMILY)
-              .fontColor($r('app.color.ds_text_tertiary'))
+              .fontColor($r('app.color.ds_text_level_tertiary'))
           }
         }
         .width('100%')
@@ -337,9 +337,9 @@ export struct UnlockPage {
       SymbolGlyph($r('app.string.symbol_lock'))
         .fontSize($r('app.float.ds_icon_sm'))
         .fontColor([this.unlockSucceeded
-          ? $r('app.color.ds_text_disabled') : $r('app.color.ds_text_tertiary')])
+          ? $r('app.color.ds_text_disabled') : $r('app.color.ds_text_level_tertiary')])
         .foregroundColor(this.unlockSucceeded
-          ? $r('app.color.ds_text_disabled') : $r('app.color.ds_text_tertiary'))
+          ? $r('app.color.ds_text_disabled') : $r('app.color.ds_text_level_tertiary'))
     }
     .width($r('app.float.ds_input_icon_box_md'))
     .height($r('app.float.ds_input_icon_box_md'))
@@ -353,7 +353,7 @@ export struct UnlockPage {
       symbolChecked: $r('app.string.symbol_eye'),
       checked: this.passwordVisible,
       symbolColor: this.unlockSucceeded
-        ? $r('app.color.ds_text_disabled') : $r('app.color.ds_on_surface_variant'),
+        ? $r('app.color.ds_text_disabled') : $r('app.color.ds_text_level_secondary'),
       clickable: !this.credentialsDisabled,
       accessibilityLabel: this.passwordVisible ? $r('app.string.hide') : $r('app.string.show'),
       onToggle: () => this.passwordVisible = !this.passwordVisible,
@@ -368,7 +368,7 @@ export struct UnlockPage {
         .fontFamily(PASSWORD_FONT_FAMILY)
         .fontWeight(600)
         .fontColor(this.credentialsDisabled
-          ? $r('app.color.ds_text_disabled') : $r('app.color.ds_on_surface_variant'))
+          ? $r('app.color.ds_text_disabled') : $r('app.color.ds_text_level_secondary'))
         .layoutWeight(1)
         .maxLines(1)
         .textOverflow({ overflow: TextOverflow.Ellipsis })
@@ -376,7 +376,7 @@ export struct UnlockPage {
       Text($r('app.string.unlock_key_file_add'))
         .fontSize($r('app.float.ds_font_body'))
         .fontColor(this.credentialsDisabled
-          ? $r('app.color.ds_text_disabled') : $r('app.color.ds_on_surface_variant'))
+          ? $r('app.color.ds_text_disabled') : $r('app.color.ds_text_level_secondary'))
         .layoutWeight(1)
         .maxLines(1)
     }
@@ -387,8 +387,8 @@ export struct UnlockPage {
     Row({ space: $r('app.float.ds_space_10') }) {
       SymbolGlyph($r('app.string.symbol_key'))
         .fontSize($r('app.float.ds_icon_xs'))
-        .fontColor([$r('app.color.ds_on_surface_variant')])
-        .foregroundColor($r('app.color.ds_on_surface_variant'))
+        .fontColor([$r('app.color.ds_text_level_secondary')])
+        .foregroundColor($r('app.color.ds_text_level_secondary'))
 
       this.keyFileText()
 
@@ -396,8 +396,8 @@ export struct UnlockPage {
         Row() {
           SymbolGlyph($r('app.string.symbol_close'))
             .fontSize($r('app.float.ds_icon_sm'))
-            .fontColor([$r('app.color.ds_on_surface_variant')])
-            .foregroundColor($r('app.color.ds_on_surface_variant'))
+            .fontColor([$r('app.color.ds_text_level_secondary')])
+            .foregroundColor($r('app.color.ds_text_level_secondary'))
         }
         .width($r('app.float.ds_button_small_height'))
         .height($r('app.float.ds_button_small_height'))
@@ -408,8 +408,8 @@ export struct UnlockPage {
       } else {
         SymbolGlyph($r('app.string.symbol_add'))
           .fontSize($r('app.float.ds_icon_sm'))
-          .fontColor([$r('app.color.ds_on_surface_variant')])
-          .foregroundColor($r('app.color.ds_on_surface_variant'))
+          .fontColor([$r('app.color.ds_text_level_secondary')])
+          .foregroundColor($r('app.color.ds_text_level_secondary'))
       }
     }
     .width('100%')

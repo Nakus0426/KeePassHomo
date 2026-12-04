@@ -48,7 +48,7 @@ export struct FavoriteToggle {
           symbol: $r('app.string.symbol_star'),
           symbolChecked: $r('app.string.symbol_star_filled'),
           checked: this.favorite,
-          symbolColor: $r('app.color.ds_text_tertiary'),
+          symbolColor: $r('app.color.ds_text_level_tertiary'),
           symbolColorChecked: $r('app.color.ds_primary'),
           boxSize: $r('app.float.ds_button_height'),
           iconSizeOverride: this.iconSizeOverride ?? $r('app.float.ds_entry_action_icon'),

@@ -43,9 +43,8 @@ struct GroupPickerRow {
     Row({ space: $r('app.float.ds_space_md') }) {
       SymbolGlyph($r('app.string.symbol_folder'))
         .fontSize($r('app.float.ds_icon_md'))
-        .fontColor([$r('app.color.ds_text_secondary')])
-        .foregroundColor($r('app.color.ds_text_secondary'))
-
+        .fontColor([$r('app.color.ds_text_level_secondary')])
+        .foregroundColor($r('app.color.ds_text_level_secondary'))
       Column({ space: $r('app.float.ds_space_2') }) {
         Text(this.name)
           .width('100%')
@@ -58,7 +57,7 @@ struct GroupPickerRow {
         Text(this.subtitle)
           .width('100%')
           .fontSize($r('app.float.ds_font_body_sm'))
-          .fontColor($r('app.color.ds_text_secondary'))
+          .fontColor($r('app.color.ds_text_level_secondary'))
           .maxLines(1)
           .textOverflow({ overflow: TextOverflow.Ellipsis })
       }
@@ -73,8 +72,8 @@ struct GroupPickerRow {
       } else if (this.showChevron) {
         SymbolGlyph($r('app.string.symbol_chevron_right'))
           .fontSize($r('app.float.ds_icon_sm'))
-          .fontColor([$r('app.color.ds_text_tertiary')])
-          .foregroundColor($r('app.color.ds_text_tertiary'))
+          .fontColor([$r('app.color.ds_text_level_tertiary')])
+          .foregroundColor($r('app.color.ds_text_level_tertiary'))
       }
     }
     .width('100%')
@@ -369,8 +368,8 @@ export struct DsGroupPicker {
   private searchLeading() {
     SymbolGlyph($r('app.string.symbol_search'))
       .fontSize($r('app.float.ds_icon_sm'))
-      .fontColor([$r('app.color.ds_text_secondary')])
-      .foregroundColor($r('app.color.ds_text_secondary'))
+      .fontColor([$r('app.color.ds_text_level_secondary')])
+      .foregroundColor($r('app.color.ds_text_level_secondary'))
   }
 
   private headerActions(): DsPageHeaderAction[] {
@@ -500,7 +499,7 @@ export struct DsGroupPicker {
         .textAlign(TextAlign.Center)
         .fontSize($r('app.float.ds_font_body_sm'))
         .lineHeight($r('app.float.ds_line_height_body_sm'))
-        .fontColor($r('app.color.ds_text_secondary'))
+        .fontColor($r('app.color.ds_text_level_secondary'))
     }
     .width('100%')
     .height('100%')

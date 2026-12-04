@@ -41,7 +41,7 @@ export struct AttachmentCard {
         .fontColor($r('app.color.ds_text_primary'))
       Text($r('app.string.attachment_actions_hint'))
         .fontSize($r('app.float.ds_font_label_sm'))
-        .fontColor($r('app.color.ds_text_secondary'))
+        .fontColor($r('app.color.ds_text_level_secondary'))
     }
     .width('100%')
     .padding({
@@ -106,7 +106,7 @@ export struct AttachmentCard {
           Text(this.summary())
             .width('100%')
             .fontSize($r('app.float.ds_font_body_sm'))
-            .fontColor($r('app.color.ds_text_secondary'))
+            .fontColor($r('app.color.ds_text_level_secondary'))
             .maxLines(1)
             .textOverflow({ overflow: TextOverflow.Ellipsis })
         }

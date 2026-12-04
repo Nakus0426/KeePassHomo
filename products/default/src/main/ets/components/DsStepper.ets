@@ -62,18 +62,18 @@ export struct DsStepper {
   }
 
   private numberColor(index: number): ResourceColor {
-    return this.isCurrent(index) ? $r('app.color.ds_primary') : $r('app.color.ds_text_tertiary')
+    return this.isCurrent(index) ? $r('app.color.ds_primary') : $r('app.color.ds_text_level_tertiary')
   }
 
   private stepIconColor(index: number): ResourceColor {
-    return this.isCurrent(index) ? $r('app.color.ds_primary') : $r('app.color.ds_text_tertiary')
+    return this.isCurrent(index) ? $r('app.color.ds_primary') : $r('app.color.ds_text_level_tertiary')
   }
 
   private labelColor(index: number): ResourceColor {
     if (this.isCurrent(index)) {
       return $r('app.color.ds_text_primary')
     }
-    return this.isDone(index) ? $r('app.color.ds_text_secondary') : $r('app.color.ds_text_tertiary')
+    return this.isDone(index) ? $r('app.color.ds_text_level_secondary') : $r('app.color.ds_text_level_tertiary')
   }
 
   private labelWeight(index: number): number {

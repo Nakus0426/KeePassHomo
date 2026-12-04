@@ -156,7 +156,7 @@ export struct DsTabs {
       return $r('app.color.ds_text_primary')
     }
     return this.isItemDisabled(index)
-      ? $r('app.color.ds_text_disabled') : $r('app.color.ds_text_secondary')
+      ? $r('app.color.ds_text_disabled') : $r('app.color.ds_text_level_secondary')
   }
 
   build() {

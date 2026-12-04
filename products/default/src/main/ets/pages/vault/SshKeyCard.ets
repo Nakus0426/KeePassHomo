@@ -40,7 +40,7 @@ export struct SshKeyCard {
         .fontColor($r('app.color.ds_text_primary'))
       Text($r('app.string.ssh_key_actions_hint'))
         .fontSize($r('app.float.ds_font_label_sm'))
-        .fontColor($r('app.color.ds_text_secondary'))
+        .fontColor($r('app.color.ds_text_level_secondary'))
     }
     .width('100%')
     .padding({
@@ -110,7 +110,7 @@ export struct SshKeyCard {
           Text(sshKeySummary(this.sshKey))
             .width('100%')
             .fontSize($r('app.float.ds_font_body_sm'))
-            .fontColor($r('app.color.ds_text_secondary'))
+            .fontColor($r('app.color.ds_text_level_secondary'))
             .maxLines(1)
             .textOverflow({ overflow: TextOverflow.Ellipsis })
 
@@ -119,7 +119,7 @@ export struct SshKeyCard {
               .width('100%')
               .fontSize($r('app.float.ds_font_micro'))
               .fontFamily(PASSWORD_FONT_FAMILY)
-              .fontColor($r('app.color.ds_text_tertiary'))
+              .fontColor($r('app.color.ds_text_level_tertiary'))
               .maxLines(1)
               .textOverflow({ overflow: TextOverflow.Ellipsis })
           }

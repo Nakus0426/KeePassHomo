@@ -161,7 +161,7 @@ export struct SecurityPage {
             .fontColor($r('app.color.ds_text_primary'))
           Text($r('app.string.security_score_unit'))
             .fontSize($r('app.float.ds_font_body'))
-            .fontColor($r('app.color.ds_text_tertiary'))
+            .fontColor($r('app.color.ds_text_level_tertiary'))
         }
         .layoutWeight(1)
         // 设计稿里 / 100 与分数数字垂直居中，不是贴底。
@@ -194,7 +194,7 @@ export struct SecurityPage {
         .width('100%')
         .fontSize($r('app.float.ds_font_body_sm'))
         .lineHeight(SCORE_META_LINE_HEIGHT_VP)
-        .fontColor($r('app.color.ds_text_tertiary'))
+        .fontColor($r('app.color.ds_text_level_tertiary'))
         .maxLines(1)
 
       DsButton({
@@ -248,8 +248,8 @@ export struct SecurityPage {
         .fontColor($r('app.color.ds_text_primary'))
       SymbolGlyph($r('app.string.symbol_chevron_right'))
         .fontSize($r('app.float.ds_icon_sm'))
-        .fontColor([$r('app.color.ds_text_secondary')])
-        .foregroundColor($r('app.color.ds_text_secondary'))
+        .fontColor([$r('app.color.ds_text_level_secondary')])
+        .foregroundColor($r('app.color.ds_text_level_secondary'))
     }
     .width('100%')
     .height(28)
@@ -273,7 +273,7 @@ export struct SecurityPage {
       Text($r('app.string.security_empty_body'))
         .fontSize($r('app.float.ds_font_body'))
         .lineHeight($r('app.float.ds_font_body'))
-        .fontColor($r('app.color.ds_text_secondary'))
+        .fontColor($r('app.color.ds_text_level_secondary'))
         .textAlign(TextAlign.Center)
         .width('80%')
       DsButton({

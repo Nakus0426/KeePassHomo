@@ -107,7 +107,7 @@ export struct SshKeyGeneratorSheet {
     .width('100%')
     .fontSize($r('app.float.ds_font_body_sm'))
     .lineHeight(TIP_BODY_LINE_HEIGHT)
-    .fontColor($r('app.color.ds_on_surface_variant'))
+    .fontColor($r('app.color.ds_text_level_secondary'))
   }
 
   // 生成器的字段标签比表单页更轻：12 / Medium / 次级色，与设计稿一致。
@@ -117,7 +117,7 @@ export struct SshKeyGeneratorSheet {
       .width('100%')
       .fontSize($r('app.float.ds_font_label_md'))
       .fontWeight(FontWeight.Medium)
-      .fontColor($r('app.color.ds_text_secondary'))
+      .fontColor($r('app.color.ds_text_level_secondary'))
   }
 
   @LocalBuilder
@@ -137,7 +137,7 @@ export struct SshKeyGeneratorSheet {
 
       Text(`${this.bits}`)
         .fontSize($r('app.float.ds_font_body'))
-        .fontColor($r('app.color.ds_text_secondary'))
+        .fontColor($r('app.color.ds_text_level_secondary'))
     }
     .width('100%')
   }

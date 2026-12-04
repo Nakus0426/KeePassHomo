@@ -187,8 +187,8 @@ export struct FileSummaryPage {
     Row({ space: $r('app.float.ds_space_10') }) {
       SymbolGlyph($r('app.string.symbol_description'))
         .fontSize($r('app.float.ds_icon_sm'))
-        .fontColor([$r('app.color.ds_text_tertiary')])
-        .foregroundColor($r('app.color.ds_text_tertiary'))
+        .fontColor([$r('app.color.ds_text_level_tertiary')])
+        .foregroundColor($r('app.color.ds_text_level_tertiary'))
       Text(this.viewModel.fileSummary?.name ?? '')
         .layoutWeight(1)
         .fontSize($r('app.float.ds_font_title_md'))
@@ -375,7 +375,7 @@ export struct FileSummaryPage {
   private emptyState() {
     Text($r('app.string.file_summary_empty'))
       .fontSize($r('app.float.ds_font_body'))
-      .fontColor($r('app.color.ds_text_tertiary'))
+      .fontColor($r('app.color.ds_text_level_tertiary'))
   }
 
   @Builder

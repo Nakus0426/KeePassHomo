@@ -283,7 +283,7 @@ export struct RiskListPage {
         .fontColor($r('app.color.ds_text_primary'))
       Text($r('app.string.security_filter_type_hint'))
         .fontSize($r('app.float.ds_font_label_sm'))
-        .fontColor($r('app.color.ds_text_secondary'))
+        .fontColor($r('app.color.ds_text_level_secondary'))
     }
     .width('100%')
     .alignItems(HorizontalAlign.Start)
@@ -384,7 +384,7 @@ export struct RiskListPage {
         leadingIcon: $r('app.string.symbol_label'),
         iconSizeOverride: $r('app.float.ds_icon_sm'),
         iconColorOverride: this.typeFilter !== undefined
-          ? $r('app.color.ds_primary') : $r('app.color.ds_text_secondary'),
+          ? $r('app.color.ds_primary') : $r('app.color.ds_text_level_secondary'),
         accessibilityLabelResource: $r('app.string.security_filter_type'),
         menuBuilder: this.typeMenu,
         menuOptions: dsMenuOptions(Placement.BottomRight),
@@ -397,7 +397,7 @@ export struct RiskListPage {
         leadingIcon: $r('app.string.symbol_folder'),
         iconSizeOverride: $r('app.float.ds_icon_sm'),
         iconColorOverride: this.groupUuids.length > 0
-          ? $r('app.color.ds_primary') : $r('app.color.ds_text_secondary'),
+          ? $r('app.color.ds_primary') : $r('app.color.ds_text_level_secondary'),
         accessibilityLabelResource: $r('app.string.security_filter_group'),
         onTap: () => this.groupPickerVisible = true,
       })
@@ -444,7 +444,7 @@ export struct RiskListPage {
         .width('80%')
         .fontSize($r('app.float.ds_font_body'))
         .lineHeight(EMPTY_BODY_LINE_HEIGHT_VP)
-        .fontColor($r('app.color.ds_text_secondary'))
+        .fontColor($r('app.color.ds_text_level_secondary'))
         .textAlign(TextAlign.Center)
       DsButton({
         label: $r('app.string.security_clear_filters'),

@@ -1,13 +1,26 @@
 import { AuditSeverity } from '@ohos/common'
 import { ResUtil } from '@pura/harmony-utils'
 import { DsRiskRowTone } from '../../components/DsRiskRow'
+import { DsTextTone } from '../../components/DsTextStyle'
 
-// 严重度 → 行内文字语气：严重 error、警告 warning、提示 tertiary，与设计稿一致。
-export function severityRowTone(severity: AuditSeverity): DsRiskRowTone {
+// 严重度 → 语义文字语气：严重 error、警告 warning、提示中性，与设计稿一致。
+// 分类卡与风险行都从这里取，避免各自维护一份映射。
+export function severityTextTone(severity: AuditSeverity | undefined): DsTextTone {
   switch (severity) {
     case AuditSeverity.Critical:
-      return DsRiskRowTone.Severe
+      return DsTextTone.Error
     case AuditSeverity.Warning:
+      return DsTextTone.Warning
+    default:
+      return DsTextTone.Neutral
+  }
+}
+
+export function severityRowTone(severity: AuditSeverity): DsRiskRowTone {
+  switch (severityTextTone(severity)) {
+    case DsTextTone.Error:
+      return DsRiskRowTone.Severe
+    case DsTextTone.Warning:
       return DsRiskRowTone.Warning
     default:
       return DsRiskRowTone.Hint

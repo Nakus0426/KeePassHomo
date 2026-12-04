@@ -59,14 +59,14 @@ struct TemplateCard {
     Text(this.definition.description)
       .width('100%')
       .fontSize($r('app.float.ds_font_body_sm'))
-      .fontColor($r('app.color.ds_text_secondary'))
+      .fontColor($r('app.color.ds_text_level_secondary'))
       .maxLines(2)
       .textOverflow({ overflow: TextOverflow.Ellipsis })
 
     Text(this.definition.summary)
       .width('100%')
       .fontSize($r('app.float.ds_font_label_sm'))
-      .fontColor($r('app.color.ds_text_tertiary'))
+      .fontColor($r('app.color.ds_text_level_tertiary'))
       .maxLines(1)
       .textOverflow({ overflow: TextOverflow.Ellipsis })
   }

@@ -30,7 +30,7 @@ export struct DsRiskRow {
       case DsRiskRowTone.Warning:
         return $r('app.color.ds_warning')
       default:
-        return $r('app.color.ds_text_tertiary')
+        return $r('app.color.ds_text_level_tertiary')
     }
   }
 
@@ -67,7 +67,7 @@ export struct DsRiskRow {
           Flex({ direction: FlexDirection.Row, alignItems: ItemAlign.Center }) {
             Text(this.evidence)
               .fontSize($r('app.float.ds_font_body_sm'))
-              .fontColor($r('app.color.ds_text_secondary'))
+              .fontColor($r('app.color.ds_text_level_secondary'))
               .maxLines(1)
               .textOverflow({ overflow: TextOverflow.Ellipsis })
               .flexShrink(1)
@@ -75,7 +75,7 @@ export struct DsRiskRow {
             if (this.moreCount > 0) {
               Text(`+${this.moreCount}`)
                 .fontSize($r('app.float.ds_font_label_sm'))
-                .fontColor($r('app.color.ds_text_tertiary'))
+                .fontColor($r('app.color.ds_text_level_tertiary'))
                 .maxLines(1)
                 .flexShrink(0)
                 .margin({ left: $r('app.float.ds_space_xs') })
@@ -86,7 +86,7 @@ export struct DsRiskRow {
           if (this.timeText.length > 0) {
             Text(this.timeText)
               .fontSize($r('app.float.ds_font_label_sm'))
-              .fontColor($r('app.color.ds_text_tertiary'))
+              .fontColor($r('app.color.ds_text_level_tertiary'))
               .maxLines(1)
               .flexShrink(0)
               .margin({ left: $r('app.float.ds_space_sm') })

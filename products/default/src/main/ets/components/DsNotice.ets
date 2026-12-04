@@ -1,3 +1,5 @@
+import { DsTextLevel, DsTextTone, dsTextStyle } from './DsTextStyle'
+
 const NOTICE_BODY_LINE_HEIGHT: number = 18
 
 export enum DsNoticeTone {
@@ -62,26 +64,16 @@ export struct DsNotice {
   }
 
   @Computed
-  get titleColor(): ResourceColor {
+  get textTone(): DsTextTone {
     switch (this.tone) {
       case DsNoticeTone.Success:
-        return $r('app.color.ds_on_success_container')
+        return DsTextTone.Success
       case DsNoticeTone.Warning:
-        return $r('app.color.ds_on_warning_container')
-      case DsNoticeTone.Default:
-        return $r('app.color.ds_text_primary')
+        return DsTextTone.Warning
+      case DsNoticeTone.Error:
+        return DsTextTone.Error
       default:
-        return $r('app.color.ds_on_error_container')
-    }
-  }
-
-  @Computed
-  get bodyColor(): ResourceColor {
-    switch (this.tone) {
-      case DsNoticeTone.Default:
-        return $r('app.color.ds_on_surface_variant')
-      default:
-        return this.titleColor
+        return DsTextTone.Neutral
     }
   }
 
@@ -109,7 +101,7 @@ export struct DsNotice {
       Text(this.title)
         .fontSize($r('app.float.ds_font_body'))
         .fontWeight(600)
-        .fontColor(this.titleColor)
+        .attributeModifier(dsTextStyle(this.textTone, DsTextLevel.Primary))
         .layoutWeight(1)
     }
     .width('100%')
@@ -122,7 +114,7 @@ export struct DsNotice {
       .width('100%')
       .fontSize($r('app.float.ds_font_body_sm'))
       .lineHeight(NOTICE_BODY_LINE_HEIGHT)
-      .fontColor(this.bodyColor)
+      .attributeModifier(dsTextStyle(this.textTone, DsTextLevel.Secondary))
   }
 
   build() {

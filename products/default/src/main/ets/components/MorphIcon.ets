@@ -27,7 +27,7 @@ export struct MorphIcon {
   @Require @Param iconOn: Resource
   @Param checked: boolean = false
   @Param iconSize: number = 20
-  @Param color: ResourceColor = $r('app.color.ds_text_secondary')
+  @Param color: ResourceColor = $r('app.color.ds_text_level_secondary')
   @Param colorOn: ResourceColor | undefined = undefined
   @Local private colorMode: ColorModeState = colorModeState
   // 0 = iconOff，1 = iconOn；改这个值由 @Monitor 触发重绘

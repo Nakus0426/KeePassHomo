@@ -50,7 +50,7 @@ export struct LaunchPage {
           .fontSize($r('app.float.ds_font_micro'))
           .fontFamily(PASSWORD_FONT_FAMILY)
           .letterSpacing(LAUNCH_VERSION_LETTER_SPACING)
-          .fontColor($r('app.color.ds_text_tertiary'))
+          .fontColor($r('app.color.ds_text_level_tertiary'))
       }
       .width('100%')
       .alignItems(HorizontalAlign.Center)

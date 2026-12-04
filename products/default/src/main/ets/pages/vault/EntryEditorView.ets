@@ -299,7 +299,7 @@ export struct EntryEditorView {
       symbol: $r('app.string.symbol_eye_off'),
       symbolChecked: $r('app.string.symbol_eye'),
       checked: checked,
-      symbolColor: $r('app.color.ds_text_secondary'),
+      symbolColor: $r('app.color.ds_text_level_secondary'),
       accessibilityLabel: checked ? $r('app.string.hide') : $r('app.string.show'),
       clickable: !this.readOnly,
       onToggle: onToggle,
@@ -559,7 +559,7 @@ export struct EntryEditorView {
             .textOverflow({ overflow: TextOverflow.Ellipsis })
           Text(this.draft.groupPath)
             .fontSize($r('app.float.ds_font_body_sm'))
-            .fontColor($r('app.color.ds_text_secondary'))
+            .fontColor($r('app.color.ds_text_level_secondary'))
             .maxLines(1)
             .textOverflow({ overflow: TextOverflow.Ellipsis })
         }
@@ -569,8 +569,8 @@ export struct EntryEditorView {
         if (!this.readOnly) {
           SymbolGlyph($r('app.string.symbol_chevron_right'))
             .fontSize($r('app.float.ds_icon_md'))
-            .fontColor([$r('app.color.ds_text_secondary')])
-            .foregroundColor($r('app.color.ds_text_secondary'))
+            .fontColor([$r('app.color.ds_text_level_secondary')])
+            .foregroundColor($r('app.color.ds_text_level_secondary'))
         }
       }
       .width('100%')
@@ -605,8 +605,7 @@ export struct EntryEditorView {
         .fontSize($r('app.float.ds_font_label_sm'))
         .fontWeight(600)
         .letterSpacing($r('app.float.ds_tracking_wide_2xl'))
-        .fontColor($r('app.color.ds_text_tertiary'))
-
+        .fontColor($r('app.color.ds_text_level_tertiary'))
       ForEach(this.credentialFields, (definition: TemplateFieldDefinition) => {
         if (definition.reservedField === 'UserName') {
           DsField({
@@ -626,7 +625,7 @@ export struct EntryEditorView {
             Column({ space: $r('app.float.ds_space_6') }) {
               Text($r('app.string.password_strength_label'))
                 .fontSize($r('app.float.ds_font_label_sm'))
-                .fontColor($r('app.color.ds_text_tertiary'))
+                .fontColor($r('app.color.ds_text_level_tertiary'))
               DsStrengthMeter({ password: this.draft.password })
             }
             .width('100%')
@@ -675,13 +674,13 @@ export struct EntryEditorView {
 
       Text(this.advancedMeta)
         .fontSize($r('app.float.ds_font_label_sm'))
-        .fontColor($r('app.color.ds_text_tertiary'))
+        .fontColor($r('app.color.ds_text_level_tertiary'))
         .layoutWeight(1)
 
       SymbolGlyph(this.advancedExpanded ? $r('app.string.symbol_chevron_up') : $r('app.string.symbol_chevron_down'))
         .fontSize($r('app.float.ds_icon_md'))
-        .fontColor([$r('app.color.ds_text_tertiary')])
-        .foregroundColor($r('app.color.ds_text_tertiary'))
+        .fontColor([$r('app.color.ds_text_level_tertiary')])
+        .foregroundColor($r('app.color.ds_text_level_tertiary'))
     }
     .width('100%')
     .height(ADVANCED_HEADER_HEIGHT)
@@ -933,7 +932,7 @@ struct TemplateOptionMenuButton {
         .fontColor($r('app.color.ds_text_primary'))
       Text($r('app.string.card_type_menu_hint'))
         .fontSize($r('app.float.ds_font_label_sm'))
-        .fontColor($r('app.color.ds_text_secondary'))
+        .fontColor($r('app.color.ds_text_level_secondary'))
     }
     .width('100%')
     .padding({
@@ -974,7 +973,7 @@ struct TemplateOptionMenuButton {
       buttonSize: DsControlSize.Small,
       leadingIcon: $r('app.string.symbol_chevron_down'),
       iconSizeOverride: $r('app.float.ds_icon_sm'),
-      iconColorOverride: $r('app.color.ds_on_surface_variant'),
+      iconColorOverride: $r('app.color.ds_text_level_secondary'),
       accessibilityLabelResource: $r('app.string.select_type'),
       menuBuilder: this.menu,
       menuOptions: this.menuOptions,
@@ -1024,7 +1023,7 @@ struct TemplateExpiryField {
           iconOnly: true,
           leadingIcon: $r('app.string.symbol_calendar'),
           iconSizeOverride: $r('app.float.ds_icon_sm'),
-          iconColorOverride: $r('app.color.ds_on_surface_variant'),
+          iconColorOverride: $r('app.color.ds_text_level_secondary'),
           accessibilityLabelResource: $r('app.string.card_expiry_picker_title'),
           onTap: () => this.openPicker(),
         })

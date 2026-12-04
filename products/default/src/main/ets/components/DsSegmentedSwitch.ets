@@ -211,7 +211,7 @@ export struct DsSegmentedSwitch {
       return $r('app.color.ds_on_primary')
     }
     return this.hoveredIndex === index || this.pressedIndex === index
-      ? $r('app.color.ds_text_primary') : $r('app.color.ds_on_surface_variant')
+      ? $r('app.color.ds_text_primary') : $r('app.color.ds_text_level_secondary')
   }
 
   // 选中槽被滑块压住时不叠加反馈底色；按下优先于悬停。

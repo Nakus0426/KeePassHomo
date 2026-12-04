@@ -1,6 +1,8 @@
 import { AuditSeverity } from '@ohos/common'
 import { AnimationTokens } from '@ohos/common'
+import { DsTextLevel, dsTextStyle } from '../../components/DsTextStyle'
 import { SecurityCategoryRow } from '../../viewmodel/SecurityViewModel'
+import { severityTextTone } from './SecurityPresentation'
 
 // 设计稿：卡宽 175、高 99（内边距 12 + 图标 32 + 8 + 标题 18 + 2 + 副标题 15 + 12）。
 export const SECURITY_CATEGORY_CARD_HEIGHT_VP: number = 99
@@ -36,30 +38,6 @@ export struct SecurityCategoryCard {
         return $r('app.color.ds_surface_high')
       default:
         return $r('app.color.ds_surface_low')
-    }
-  }
-
-  @Computed
-  get titleColor(): ResourceColor {
-    switch (this.tone) {
-      case AuditSeverity.Critical:
-        return $r('app.color.ds_on_error_container')
-      case AuditSeverity.Warning:
-        return $r('app.color.ds_on_warning_container')
-      default:
-        return $r('app.color.ds_text_primary')
-    }
-  }
-
-  @Computed
-  get subtitleColor(): ResourceColor {
-    switch (this.tone) {
-      case AuditSeverity.Critical:
-        return $r('app.color.ds_on_error_container')
-      case AuditSeverity.Warning:
-        return $r('app.color.ds_on_warning_container')
-      default:
-        return $r('app.color.ds_text_tertiary')
     }
   }
 
@@ -101,13 +79,13 @@ export struct SecurityCategoryCard {
             .fontSize($r('app.float.ds_font_title'))
             .fontWeight(600)
             .lineHeight(CARD_TITLE_LINE_HEIGHT_VP)
-            .fontColor(this.titleColor)
+            .attributeModifier(dsTextStyle(severityTextTone(this.tone), DsTextLevel.Primary))
             .maxLines(1)
             .textOverflow({ overflow: TextOverflow.Ellipsis })
           Text(this.row.countText)
             .fontSize($r('app.float.ds_font_body_sm'))
             .lineHeight(CARD_SUBTITLE_LINE_HEIGHT_VP)
-            .fontColor(this.subtitleColor)
+            .attributeModifier(dsTextStyle(severityTextTone(this.tone), DsTextLevel.Tertiary))
             .maxLines(1)
             .textOverflow({ overflow: TextOverflow.Ellipsis })
         }

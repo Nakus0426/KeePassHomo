@@ -577,15 +577,14 @@ export struct VaultHomePage {
         .fontSize($r('app.float.ds_font_label_sm'))
         .fontWeight(600)
         .letterSpacing($r('app.float.ds_tracking_wide_2xl'))
-        .fontColor($r('app.color.ds_text_tertiary'))
+        .fontColor($r('app.color.ds_text_level_tertiary'))
         .maxLines(1)
         .textOverflow({ overflow: TextOverflow.Ellipsis })
 
       Text(String(count))
         .fontSize($r('app.float.ds_font_label_sm'))
         .fontFamily(PASSWORD_FONT_FAMILY)
-        .fontColor($r('app.color.ds_text_tertiary'))
-
+        .fontColor($r('app.color.ds_text_level_tertiary'))
       Blank()
 
       if (!this.readOnly && !this.home.batchMode && showAdd) {
@@ -595,7 +594,7 @@ export struct VaultHomePage {
           iconOnly: true,
           leadingIcon: $r('app.string.symbol_add'),
           iconSizeOverride: $r('app.float.ds_icon_sm'),
-          iconColorOverride: $r('app.color.ds_text_secondary'),
+          iconColorOverride: $r('app.color.ds_text_level_secondary'),
           accessibilityLabelResource: $r('app.string.new_entry'),
           onTap: () => this.openTemplatePicker(groupUuid),
         })
@@ -651,9 +650,8 @@ export struct VaultHomePage {
     Row({ space: $r('app.float.ds_space_xs') }) {
       SymbolGlyph($r('app.string.symbol_description'))
         .fontSize($r('app.float.ds_icon_tiny'))
-        .fontColor([$r('app.color.ds_text_secondary')])
-        .foregroundColor($r('app.color.ds_text_secondary'))
-
+        .fontColor([$r('app.color.ds_text_level_secondary')])
+        .foregroundColor($r('app.color.ds_text_level_secondary'))
       Text(row.menuTemplateLabel())
         .fontSize($r('app.float.ds_font_label_md'))
         .fontWeight(600)
@@ -674,9 +672,8 @@ export struct VaultHomePage {
         Row({ space: $r('app.float.ds_space_xs') }) {
           SymbolGlyph($r('app.string.symbol_folder'))
             .fontSize($r('app.float.ds_icon_xs'))
-            .fontColor([$r('app.color.ds_text_secondary')])
-            .foregroundColor($r('app.color.ds_text_secondary'))
-
+            .fontColor([$r('app.color.ds_text_level_secondary')])
+            .foregroundColor($r('app.color.ds_text_level_secondary'))
           Text(row.menuGroupName)
             .fontSize($r('app.float.ds_font_label_md'))
             .fontWeight(600)
@@ -699,7 +696,7 @@ export struct VaultHomePage {
         Text(row.menuSubtitle())
           .width('100%')
           .fontSize($r('app.float.ds_font_label_sm'))
-          .fontColor($r('app.color.ds_text_secondary'))
+          .fontColor($r('app.color.ds_text_level_secondary'))
           .maxLines(1)
           .textOverflow({ overflow: TextOverflow.Ellipsis })
       }
@@ -923,7 +920,7 @@ export struct VaultHomePage {
           .width('100%')
           .fontSize($r('app.float.ds_font_micro'))
           .lineHeight($r('app.float.ds_line_height_micro'))
-          .fontColor($r('app.color.ds_text_secondary'))
+          .fontColor($r('app.color.ds_text_level_secondary'))
           .maxLines(2)
           .textOverflow({ overflow: TextOverflow.Ellipsis })
       }
@@ -956,8 +953,7 @@ export struct VaultHomePage {
         .textAlign(TextAlign.Center)
         .fontSize($r('app.float.ds_font_body_sm'))
         .lineHeight($r('app.float.ds_line_height_body_sm'))
-        .fontColor($r('app.color.ds_text_secondary'))
-
+        .fontColor($r('app.color.ds_text_level_secondary'))
       if (!this.readOnly) {
         Row({ space: $r('app.float.ds_space_sm') }) {
           this.templateShortcut(ItemTemplate.Login, $r('app.string.login_template'),
@@ -1018,7 +1014,7 @@ export struct VaultHomePage {
       if (this.home.searchQuery.length > 0 || this.home.isAllMode) {
         Text($r('app.string.entry_search_no_result_body'))
           .fontSize($r('app.float.ds_font_body_sm'))
-          .fontColor($r('app.color.ds_text_secondary'))
+          .fontColor($r('app.color.ds_text_level_secondary'))
       }
 
       DsButton({

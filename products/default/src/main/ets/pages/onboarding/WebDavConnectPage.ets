@@ -90,14 +90,14 @@ struct WebDavFileRow {
 
   private rowIconColor(): ResourceColor {
     if (this.entry.isCollection) {
-      return $r('app.color.ds_on_surface_variant')
+      return $r('app.color.ds_text_level_secondary')
     }
-    return this.isKdbx() ? $r('app.color.ds_text_primary') : $r('app.color.ds_text_tertiary')
+    return this.isKdbx() ? $r('app.color.ds_text_primary') : $r('app.color.ds_text_level_tertiary')
   }
 
   private rowTextColor(): ResourceColor {
     return this.entry.isCollection || this.isKdbx()
-      ? $r('app.color.ds_text_primary') : $r('app.color.ds_text_tertiary')
+      ? $r('app.color.ds_text_primary') : $r('app.color.ds_text_level_tertiary')
   }
 
   build() {
@@ -117,7 +117,7 @@ struct WebDavFileRow {
         Text(this.entry.isCollection ? $r('app.string.webdav_folder') : this.metaText)
           .width('100%')
           .fontSize($r('app.float.ds_font_label_sm'))
-          .fontColor($r('app.color.ds_text_tertiary'))
+          .fontColor($r('app.color.ds_text_level_tertiary'))
           .maxLines(1)
       }
       .layoutWeight(1)
@@ -126,8 +126,8 @@ struct WebDavFileRow {
       if (this.entry.isCollection) {
         SymbolGlyph($r('app.string.symbol_chevron_right'))
           .fontSize($r('app.float.ds_icon_sm'))
-          .fontColor([$r('app.color.ds_on_surface_variant')])
-          .foregroundColor($r('app.color.ds_on_surface_variant'))
+          .fontColor([$r('app.color.ds_text_level_secondary')])
+          .foregroundColor($r('app.color.ds_text_level_secondary'))
       } else if (this.isKdbx()) {
         DsRadio({
           checked: this.selected,
@@ -472,7 +472,7 @@ export struct WebDavConnectPage {
       symbol: $r('app.string.symbol_eye_off'),
       symbolChecked: $r('app.string.symbol_eye'),
       checked: this.passwordVisible,
-      symbolColor: $r('app.color.ds_on_surface_variant'),
+      symbolColor: $r('app.color.ds_text_level_secondary'),
       boxSize: $r('app.float.ds_input_icon_box_md'),
       iconSizeOverride: $r('app.float.ds_input_icon_size_md'),
       accessibilityLabel: this.passwordVisible ? $r('app.string.hide') : $r('app.string.show'),
@@ -606,7 +606,7 @@ export struct WebDavConnectPage {
         iconOnly: true,
         leadingIcon: $r('app.string.symbol_arrow_upward'),
         iconSizeOverride: $r('app.float.ds_icon_sm'),
-        iconColorOverride: $r('app.color.ds_on_surface_variant'),
+        iconColorOverride: $r('app.color.ds_text_level_secondary'),
         disabled: !this.viewModel.canGoUp || this.viewModel.listStatus === WebDavListStatus.Loading,
         accessibilityLabelResource: $r('app.string.webdav_up'),
         onTap: () => {
@@ -631,7 +631,7 @@ export struct WebDavConnectPage {
         iconOnly: true,
         leadingIcon: $r('app.string.symbol_refresh'),
         iconSizeOverride: $r('app.float.ds_icon_sm'),
-        iconColorOverride: $r('app.color.ds_on_surface_variant'),
+        iconColorOverride: $r('app.color.ds_text_level_secondary'),
         disabled: this.viewModel.listStatus === WebDavListStatus.Loading,
         accessibilityLabelResource: $r('app.string.webdav_refresh'),
         onTap: () => {
@@ -663,7 +663,7 @@ export struct WebDavConnectPage {
         Text($r('app.string.webdav_empty_directory'))
           .width('100%')
           .fontSize($r('app.float.ds_font_body'))
-          .fontColor($r('app.color.ds_text_tertiary'))
+          .fontColor($r('app.color.ds_text_level_tertiary'))
           .padding({ top: $r('app.float.ds_space_xl') })
       } else {
         Stack({ alignContent: Alignment.TopStart }) {
@@ -726,8 +726,8 @@ export struct WebDavConnectPage {
     Row({ space: $r('app.float.ds_space_10') }) {
       SymbolGlyph($r('app.string.symbol_description'))
         .fontSize($r('app.float.ds_icon_sm'))
-        .fontColor([$r('app.color.ds_text_tertiary')])
-        .foregroundColor($r('app.color.ds_text_tertiary'))
+        .fontColor([$r('app.color.ds_text_level_tertiary')])
+        .foregroundColor($r('app.color.ds_text_level_tertiary'))
       Text(this.viewModel.selected?.name ?? '')
         .layoutWeight(1)
         .fontSize($r('app.float.ds_font_title_md'))
@@ -772,7 +772,7 @@ export struct WebDavConnectPage {
         .fontSize($r('app.float.ds_font_label_sm'))
         .fontWeight(600)
         .letterSpacing($r('app.float.ds_tracking_wide_2xl'))
-        .fontColor($r('app.color.ds_text_tertiary'))
+        .fontColor($r('app.color.ds_text_level_tertiary'))
       this.vaultFileCard()
       Row({ space: $r('app.float.ds_space_sm') }) {
         DsInfoTile({

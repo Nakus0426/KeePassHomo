@@ -159,8 +159,8 @@ export struct EntryTagEditor {
       Row() {
         SymbolGlyph($r('app.string.symbol_close'))
           .fontSize(this.metrics.fontSize)
-          .fontColor([$r('app.color.ds_text_secondary')])
-          .foregroundColor($r('app.color.ds_text_secondary'))
+          .fontColor([$r('app.color.ds_text_level_secondary')])
+          .foregroundColor($r('app.color.ds_text_level_secondary'))
       }
       .width(this.metrics.fontSize)
       .height(this.metrics.lineHeight)
@@ -253,8 +253,8 @@ export struct EntryTagEditor {
     Row() {
       SymbolGlyph($r('app.string.symbol_add'))
         .fontSize(this.metrics.fontSize)
-        .fontColor([$r('app.color.ds_text_secondary')])
-        .foregroundColor($r('app.color.ds_text_secondary'))
+        .fontColor([$r('app.color.ds_text_level_secondary')])
+        .foregroundColor($r('app.color.ds_text_level_secondary'))
     }
     .width(this.chipHeight)
     .height(this.chipHeight)

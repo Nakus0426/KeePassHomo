@@ -11,7 +11,7 @@ export struct IconToggleButton {
   // 传入时按 checked 在两个图标间切换，symbol 即未选中态
   @Param symbolChecked: Resource | undefined = undefined
   @Param checked: boolean = false
-  @Param symbolColor: ResourceColor = $r('app.color.ds_on_surface_variant')
+  @Param symbolColor: ResourceColor = $r('app.color.ds_text_level_secondary')
   // checked 态颜色；不传时与 symbolColor 相同
   @Param symbolColorChecked: ResourceColor | undefined = undefined
   @Require @Param accessibilityLabel: Resource

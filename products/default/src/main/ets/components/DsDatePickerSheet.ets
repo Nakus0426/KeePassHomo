@@ -131,11 +131,11 @@ export struct DsDatePickerSheet {
       .width('100%')
       .height(PICKER_HEIGHT)
       .disappearTextStyle({
-        color: $r('app.color.ds_text_tertiary'),
+        color: $r('app.color.ds_text_level_tertiary'),
         font: { size: PICKER_EDGE_FONT_SIZE },
       })
       .textStyle({
-        color: $r('app.color.ds_text_secondary'),
+        color: $r('app.color.ds_text_level_secondary'),
         font: { size: PICKER_TEXT_FONT_SIZE },
       })
       .selectedTextStyle({
@@ -152,11 +152,11 @@ export struct DsDatePickerSheet {
       .width(TIME_PICKER_WIDTH)
       .height(PICKER_HEIGHT)
       .disappearTextStyle({
-        color: $r('app.color.ds_text_tertiary'),
+        color: $r('app.color.ds_text_level_tertiary'),
         font: { size: PICKER_EDGE_FONT_SIZE },
       })
       .textStyle({
-        color: $r('app.color.ds_text_secondary'),
+        color: $r('app.color.ds_text_level_secondary'),
         font: { size: PICKER_TEXT_FONT_SIZE },
       })
       .selectedTextStyle({

@@ -69,7 +69,7 @@ export struct DsField {
       case DsFieldTone.Warning:
         return $r('app.color.ds_warning')
       case DsFieldTone.Default:
-        return $r('app.color.ds_on_surface_variant')
+        return $r('app.color.ds_text_level_secondary')
       default:
         return $r('app.color.ds_error')
     }

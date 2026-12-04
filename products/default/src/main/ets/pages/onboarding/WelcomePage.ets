@@ -110,7 +110,7 @@ export struct WelcomePage {
         Text($r('app.string.welcome_tagline'))
           .fontSize($r('app.float.ds_font_body'))
           .lineHeight($r('app.float.ds_font_headline_md'))
-          .fontColor($r('app.color.ds_text_secondary'))
+          .fontColor($r('app.color.ds_text_level_secondary'))
       }
       .width('100%')
       .alignItems(HorizontalAlign.Start)
@@ -150,7 +150,7 @@ export struct WelcomePage {
         Text(description)
           .fontSize($r('app.float.ds_font_body_sm'))
           .lineHeight($r('app.float.ds_font_title_md'))
-          .fontColor(filled ? $r('app.color.ds_primary_fixed_dim') : $r('app.color.ds_text_secondary'))
+          .fontColor(filled ? $r('app.color.ds_primary_fixed_dim') : $r('app.color.ds_text_level_secondary'))
       }
       .width('100%')
       .alignItems(HorizontalAlign.Start)

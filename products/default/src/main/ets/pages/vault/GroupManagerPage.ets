@@ -480,7 +480,7 @@ export struct GroupManagerPage {
           .height($r('sys.float.Title_L'))
           .buttonStyle(ButtonStyleMode.TEXTUAL)
           .fontSize($r('sys.float.Body_M'))
-          .fontColor($r('app.color.ds_text_secondary'))
+          .fontColor($r('app.color.ds_text_level_secondary'))
           .padding({ left: $r('app.float.ds_space_xs'), right: $r('app.float.ds_space_xs') })
           .onClick(() => this.jumpTo(0))
 
@@ -488,14 +488,14 @@ export struct GroupManagerPage {
           Row({ space: $r('app.float.ds_space_2') }) {
             SymbolGlyph($r('app.string.symbol_chevron_right'))
               .fontSize($r('sys.float.Body_S'))
-              .fontColor([$r('app.color.ds_text_tertiary')])
-              .foregroundColor($r('app.color.ds_text_tertiary'))
+              .fontColor([$r('app.color.ds_text_level_tertiary')])
+              .foregroundColor($r('app.color.ds_text_level_tertiary'))
             Button(group.name)
               .height($r('sys.float.Title_L'))
               .buttonStyle(ButtonStyleMode.TEXTUAL)
               .fontSize($r('sys.float.Body_M'))
               .fontColor(index === this.pathGroups.length - 1
-                ? $r('app.color.ds_text_primary') : $r('app.color.ds_text_secondary'))
+                ? $r('app.color.ds_text_primary') : $r('app.color.ds_text_level_secondary'))
               .padding({ left: $r('app.float.ds_space_xs'), right: $r('app.float.ds_space_xs') })
               .onClick(() => this.jumpTo(index + 1))
           }

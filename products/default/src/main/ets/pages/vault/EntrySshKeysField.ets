@@ -385,7 +385,7 @@ export struct EntrySshKeysField {
         Text($r('app.string.ssh_key_paste_reason'))
           .width('100%')
           .fontSize($r('app.float.ds_font_body_sm'))
-          .fontColor($r('app.color.ds_text_secondary'))
+          .fontColor($r('app.color.ds_text_level_secondary'))
           .maxLines(2)
       }
       .width('100%')

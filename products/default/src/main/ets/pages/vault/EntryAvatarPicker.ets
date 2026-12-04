@@ -131,7 +131,7 @@ export struct EntryAvatarPicker {
         .fontColor($r('app.color.ds_text_primary'))
       Text($r('app.string.avatar_menu_note'))
         .fontSize($r('app.float.ds_font_label_sm'))
-        .fontColor($r('app.color.ds_text_secondary'))
+        .fontColor($r('app.color.ds_text_level_secondary'))
     }
     .width('100%')
     .padding({

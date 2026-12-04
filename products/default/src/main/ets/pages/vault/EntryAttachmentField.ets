@@ -330,7 +330,7 @@ export struct EntryAttachmentField {
         Text(this.summaryText())
           .width('100%')
           .fontSize($r('app.float.ds_font_body_sm'))
-          .fontColor($r('app.color.ds_text_tertiary'))
+          .fontColor($r('app.color.ds_text_level_tertiary'))
       }
 
       if (!this.readOnly) {

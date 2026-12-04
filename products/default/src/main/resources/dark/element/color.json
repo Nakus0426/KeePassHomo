@@ -65,12 +65,12 @@
       "value": "#EDEFF0"
     },
     {
-      "name": "ds_text_secondary",
-      "value": "#A4AAAC"
+      "name": "ds_text_level_secondary",
+      "value": "#B3EDEFF0"
     },
     {
-      "name": "ds_text_tertiary",
-      "value": "#838A8C"
+      "name": "ds_text_level_tertiary",
+      "value": "#80EDEFF0"
     },
     {
       "name": "ds_text_disabled",

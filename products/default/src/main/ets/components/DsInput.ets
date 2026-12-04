@@ -2,7 +2,6 @@ import { AnimationTokens } from '@ohos/common'
 import { DsButton, DsButtonTone, DsButtonVariant } from './DsButton'
 import { DsControlSize } from './DsControlSize'
 
-
 export enum DsInputTone {
   Default = 'default',
   Primary = 'primary',
@@ -125,19 +124,19 @@ export struct DsInput {
       return $r('app.color.ds_text_disabled')
     }
     if (this.readOnly) {
-      return $r('app.color.ds_on_surface_variant')
+      return $r('app.color.ds_text_level_secondary')
     }
     return $r('app.color.ds_text_primary')
   }
 
   @Computed
   get placeholderColor(): ResourceColor {
-    return this.disabled ? $r('app.color.ds_text_disabled') : $r('app.color.ds_text_secondary')
+    return this.disabled ? $r('app.color.ds_text_disabled') : $r('app.color.ds_text_level_secondary')
   }
 
   @Computed
   get accessoryColor(): ResourceColor {
-    return this.disabled ? $r('app.color.ds_text_disabled') : $r('app.color.ds_on_surface_variant')
+    return this.disabled ? $r('app.color.ds_text_disabled') : $r('app.color.ds_text_level_secondary')
   }
 
   @Computed
@@ -269,7 +268,7 @@ export struct DsInput {
         buttonSize: DsControlSize.Small,
         iconOnly: true,
         leadingIcon: $r('app.string.symbol_close'),
-        iconColorOverride: $r('app.color.ds_text_secondary'),
+        iconColorOverride: $r('app.color.ds_text_level_secondary'),
         accessibilityLabelResource: this.clearLabel,
         onTap: () => this.onClear(),
       })

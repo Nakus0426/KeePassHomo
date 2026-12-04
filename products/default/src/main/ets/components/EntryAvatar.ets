@@ -83,7 +83,7 @@ export struct EntryAvatar {
         Text(this.initials)
           .fontSize(this.initialsFontSize)
           .fontWeight(this.initialsFontWeight)
-          .fontColor(this.square ? $r('app.color.ds_text_secondary') : Color.White)
+          .fontColor(this.square ? $r('app.color.ds_text_level_secondary') : Color.White)
       }
     }
     .width(this.avatarSize)

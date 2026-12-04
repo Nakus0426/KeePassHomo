@@ -14,7 +14,6 @@ import { DsContextMenu, dsContextMenuOptions } from '../../components/DsContextM
 import { DsPickCard } from '../../components/DsPickCard'
 import { DsListRowMotion, playRowLeave } from '../../components/DsListRowMotion'
 import { LIST_ROW_PUSH_IN } from '../../components/ListRowEnterTransition'
-
 import { DsMenuGroup } from '../../components/DsMenuGroup'
 import { DsMenuItem, DsMenuItemTheme } from '../../components/DsMenuItem'
 import { DsToastHost } from '../../components/DsToast'
@@ -66,7 +65,7 @@ struct FieldTypeCard {
       Text(this.definition.description)
         .width('100%')
         .fontSize($r('app.float.ds_font_body_sm'))
-        .fontColor($r('app.color.ds_text_secondary'))
+        .fontColor($r('app.color.ds_text_level_secondary'))
         .maxLines(2)
         .textOverflow({ overflow: TextOverflow.Ellipsis })
     }
@@ -436,7 +435,7 @@ export struct EntryCustomFields {
       .fontSize($r('app.float.ds_font_body'))
       .fontFamily(field.type === VaultFieldType.Password ? PASSWORD_FONT_FAMILY : undefined)
       .lineHeight(FIELD_LINE_HEIGHT)
-      .fontColor($r('app.color.ds_text_secondary'))
+      .fontColor($r('app.color.ds_text_level_secondary'))
       .wordBreak(WordBreak.BREAK_ALL)
       .layoutWeight(1)
   }
@@ -452,7 +451,7 @@ export struct EntryCustomFields {
       symbol: $r('app.string.symbol_eye_off'),
       symbolChecked: $r('app.string.symbol_eye'),
       checked: this.showPlainValue(field),
-      symbolColor: $r('app.color.ds_text_tertiary'),
+      symbolColor: $r('app.color.ds_text_level_tertiary'),
       boxSize: FIELD_LINE_HEIGHT,
       iconSizeOverride: $r('app.float.ds_icon_sm'),
       accessibilityLabel: this.showPlainValue(field) ? $r('app.string.hide') : $r('app.string.show'),

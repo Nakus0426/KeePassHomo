@@ -39,7 +39,7 @@ export struct DsBreadcrumbSeparator {
   build() {
     Text('/')
       .fontSize(this.fontSize)
-      .fontColor($r('app.color.ds_text_tertiary'))
+      .fontColor($r('app.color.ds_text_level_tertiary'))
       .padding({
         left: $r('app.float.ds_space_sm'),
         right: $r('app.float.ds_space_sm'),
@@ -113,7 +113,7 @@ export struct DsBreadcrumbItem {
     if (this.disabled) {
       return $r('app.color.ds_text_disabled')
     }
-    return this.active ? $r('app.color.ds_text_primary') : $r('app.color.ds_text_secondary')
+    return this.active ? $r('app.color.ds_text_primary') : $r('app.color.ds_text_level_secondary')
   }
 
   @Computed

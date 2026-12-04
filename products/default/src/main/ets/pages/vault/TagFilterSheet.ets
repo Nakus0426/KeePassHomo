@@ -101,8 +101,7 @@ export struct TagFilterSheet {
       Text(this.sectionLabel)
         .fontSize($r('app.float.ds_font_label_sm'))
         .fontWeight(600)
-        .fontColor($r('app.color.ds_text_tertiary'))
-
+        .fontColor($r('app.color.ds_text_level_tertiary'))
       if (this.tags.length === 0) {
         DsNotice({ tone: DsNoticeTone.Default, title: $r('app.string.tag_filter_empty') })
       } else {

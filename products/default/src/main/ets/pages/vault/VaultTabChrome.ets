@@ -62,7 +62,7 @@ struct VaultHeaderBar {
             Text(this.vaultName())
               .fontSize($r('app.float.ds_font_label_sm'))
               .fontWeight(500)
-              .fontColor($r('app.color.ds_text_secondary'))
+              .fontColor($r('app.color.ds_text_level_secondary'))
               .maxLines(1)
               .textOverflow({ overflow: TextOverflow.Ellipsis })
               .ellipsisMode(EllipsisMode.CENTER)
@@ -219,7 +219,7 @@ struct VaultFilter {
 
       Text($r('app.string.sort_menu_subtitle'))
         .fontSize($r('app.float.ds_font_label_sm'))
-        .fontColor($r('app.color.ds_text_secondary'))
+        .fontColor($r('app.color.ds_text_level_secondary'))
         .maxLines(1)
     }
     .width('100%')
@@ -295,8 +295,8 @@ struct VaultFilter {
   private searchLeading() {
     SymbolGlyph($r('app.string.symbol_search'))
       .fontSize($r('app.float.ds_icon_sm'))
-      .fontColor([$r('app.color.ds_text_secondary')])
-      .foregroundColor($r('app.color.ds_text_secondary'))
+      .fontColor([$r('app.color.ds_text_level_secondary')])
+      .foregroundColor($r('app.color.ds_text_level_secondary'))
   }
 
   @Builder
@@ -367,7 +367,7 @@ struct VaultFilter {
               ? $r('app.string.symbol_folder_filled') : $r('app.string.symbol_folder'),
             iconSizeOverride: $r('app.float.ds_icon_sm'),
             iconColorOverride: this.home.isGroupFiltering
-              ? $r('app.color.ds_primary') : $r('app.color.ds_text_secondary'),
+              ? $r('app.color.ds_primary') : $r('app.color.ds_text_level_secondary'),
             accessibilityLabelResource: $r('app.string.filter_group_a11y'),
             onTap: () => this.groupPickerVisible = true,
           })
@@ -380,7 +380,7 @@ struct VaultFilter {
               leadingIcon: $r('app.string.symbol_label'),
               iconSizeOverride: $r('app.float.ds_icon_sm'),
               iconColorOverride: this.home.isTagFiltering
-                ? $r('app.color.ds_primary') : $r('app.color.ds_text_secondary'),
+                ? $r('app.color.ds_primary') : $r('app.color.ds_text_level_secondary'),
               accessibilityLabelResource: $r('app.string.filter_tag_a11y'),
               onTap: () => this.openTagFilter(),
             })
@@ -409,7 +409,7 @@ struct VaultFilter {
             leadingIcon: $r('app.string.symbol_sort'),
             iconSizeOverride: $r('app.float.ds_icon_sm'),
             iconColorOverride: this.home.sortField === VaultSortField.LastModified
-              ? $r('app.color.ds_primary') : $r('app.color.ds_text_secondary'),
+              ? $r('app.color.ds_primary') : $r('app.color.ds_text_level_secondary'),
             accessibilityLabelResource: $r('app.string.filter_sort_a11y'),
             menuBuilder: this.sortMenu,
             menuOptions: dsMenuOptions(Placement.BottomRight),
@@ -482,7 +482,7 @@ struct VaultSelectionHeader {
         Text($r('app.string.entry_batch_note'))
           .fontSize($r('app.float.ds_font_label_sm'))
           .fontFamily(PASSWORD_FONT_FAMILY)
-          .fontColor($r('app.color.ds_text_tertiary'))
+          .fontColor($r('app.color.ds_text_level_tertiary'))
           .maxLines(1)
       }
       .layoutWeight(1)

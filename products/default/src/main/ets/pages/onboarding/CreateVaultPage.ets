@@ -213,7 +213,7 @@ export struct CreateVaultPage {
     Text(AUTH_MODES[slot.index].label)
       .fontSize($r('app.float.ds_seg_font_size'))
       .fontWeight(600)
-      .fontColor(slot.covered ? $r('app.color.ds_on_primary') : $r('app.color.ds_on_surface_variant'))
+      .fontColor(slot.covered ? $r('app.color.ds_on_primary') : $r('app.color.ds_text_level_secondary'))
       .maxLines(1)
   }
 
@@ -268,7 +268,7 @@ export struct CreateVaultPage {
       symbol: $r('app.string.symbol_eye_off'),
       symbolChecked: $r('app.string.symbol_eye'),
       checked: this.masterPasswordVisible,
-      symbolColor: $r('app.color.ds_on_surface_variant'),
+      symbolColor: $r('app.color.ds_text_level_secondary'),
       boxSize: $r('app.float.ds_input_icon_box_md'),
       iconSizeOverride: $r('app.float.ds_input_icon_size_md'),
       accessibilityLabel: this.masterPasswordVisible ? $r('app.string.hide') : $r('app.string.show'),
@@ -300,7 +300,7 @@ export struct CreateVaultPage {
       symbol: $r('app.string.symbol_eye_off'),
       symbolChecked: $r('app.string.symbol_eye'),
       checked: this.confirmPasswordVisible,
-      symbolColor: $r('app.color.ds_on_surface_variant'),
+      symbolColor: $r('app.color.ds_text_level_secondary'),
       boxSize: $r('app.float.ds_input_icon_box_md'),
       iconSizeOverride: $r('app.float.ds_input_icon_size_md'),
       accessibilityLabel: this.confirmPasswordVisible ? $r('app.string.hide') : $r('app.string.show'),
@@ -391,7 +391,7 @@ export struct CreateVaultPage {
         Text(this.keyFileFingerprintText)
           .width('100%')
           .fontSize($r('app.float.ds_font_label_sm'))
-          .fontColor($r('app.color.ds_on_surface_variant'))
+          .fontColor($r('app.color.ds_text_level_secondary'))
           .maxLines(1)
           .textOverflow({ overflow: TextOverflow.Ellipsis })
           .ellipsisMode(EllipsisMode.CENTER)
@@ -399,7 +399,7 @@ export struct CreateVaultPage {
         Text(this.keyFileSizeText)
           .width('100%')
           .fontSize($r('app.float.ds_font_label_sm'))
-          .fontColor($r('app.color.ds_on_surface_variant'))
+          .fontColor($r('app.color.ds_text_level_secondary'))
       }
       .width('100%')
       .padding({ left: $r('app.float.ds_space_28') })
@@ -472,7 +472,7 @@ export struct CreateVaultPage {
             .width('100%')
             .fontSize($r('app.float.ds_font_body_sm'))
             .lineHeight(KEY_FILE_DESCRIPTION_LINE_HEIGHT)
-            .fontColor($r('app.color.ds_text_secondary'))
+            .fontColor($r('app.color.ds_text_level_secondary'))
         }
         .layoutWeight(1)
         .alignItems(HorizontalAlign.Start)

@@ -17,11 +17,11 @@ export struct DsInfoTile {
     Row({ space: $r('app.float.ds_space_6') }) {
       SymbolGlyph(this.icon)
         .fontSize($r('app.float.ds_icon_tiny'))
-        .fontColor([$r('app.color.ds_text_tertiary')])
-        .foregroundColor($r('app.color.ds_text_tertiary'))
+        .fontColor([$r('app.color.ds_text_level_tertiary')])
+        .foregroundColor($r('app.color.ds_text_level_tertiary'))
       Text(this.label)
         .fontSize($r('app.float.ds_font_label_sm'))
-        .fontColor($r('app.color.ds_text_tertiary'))
+        .fontColor($r('app.color.ds_text_level_tertiary'))
         .letterSpacing($r('app.float.ds_tracking_wide_xs'))
     }
     .alignItems(VerticalAlign.Center)

@@ -47,7 +47,7 @@ export struct DsDialog {
     if (this.tone === DsDialogTone.Error) {
       return $r('app.color.ds_error')
     }
-    return $r('app.color.ds_text_secondary')
+    return $r('app.color.ds_text_level_secondary')
   }
 
   @Computed
@@ -90,7 +90,7 @@ export struct DsDialog {
                 .width('100%')
                 .fontSize($r('app.float.ds_font_body'))
                 .lineHeight($r('app.float.ds_line_height_body_sm'))
-                .fontColor($r('app.color.ds_text_secondary'))
+                .fontColor($r('app.color.ds_text_level_secondary'))
             }
           }
           .width('100%')

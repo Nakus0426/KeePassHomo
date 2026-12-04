@@ -28,7 +28,8 @@ function entryTitleText() {
 function entrySubtitleText() {
   .width('100%')
   .fontSize($r('app.float.ds_font_body_sm'))
-  .fontColor($r('app.color.ds_text_secondary'))
+  // @Extend 是编译期样式，不持有组件节点，不能使用 attributeModifier；直接取透明度层级资源。
+  .fontColor($r('app.color.ds_text_level_secondary'))
   .maxLines(1)
   .textOverflow({ overflow: TextOverflow.Ellipsis })
 }
@@ -197,8 +198,8 @@ export struct VaultEntryRow {
 
         SymbolGlyph($r('app.string.symbol_chevron_right'))
           .fontSize($r('app.float.ds_entry_action_icon'))
-          .fontColor([$r('app.color.ds_text_tertiary')])
-          .foregroundColor($r('app.color.ds_text_tertiary'))
+          .fontColor([$r('app.color.ds_text_level_tertiary')])
+          .foregroundColor($r('app.color.ds_text_level_tertiary'))
       }
       .opacity(this.home.batchMode ? 0 : 1)
       .hitTestBehavior(this.home.batchMode ? HitTestMode.None : HitTestMode.Default)

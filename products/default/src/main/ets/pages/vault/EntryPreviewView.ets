@@ -276,8 +276,8 @@ struct EntryPreviewFieldCard {
         } else {
           SymbolGlyph(this.field.icon ?? $r('app.string.symbol_notes'))
             .fontSize($r('app.float.ds_icon_md'))
-            .fontColor([$r('app.color.ds_text_secondary')])
-            .foregroundColor($r('app.color.ds_text_secondary'))
+            .fontColor([$r('app.color.ds_text_level_secondary')])
+            .foregroundColor($r('app.color.ds_text_level_secondary'))
         }
 
         Column({ space: $r('app.float.ds_space_2') }) {
@@ -285,7 +285,7 @@ struct EntryPreviewFieldCard {
             .fontSize($r('app.float.ds_font_label_md'))
             .lineHeight($r('app.float.ds_entry_preview_label_line_height'))
             .fontWeight(FontWeight.Medium)
-            .fontColor($r('app.color.ds_text_secondary'))
+            .fontColor($r('app.color.ds_text_level_secondary'))
           if (this.expandable) {
             this.expandableValue()
           } else {
@@ -465,12 +465,12 @@ export struct EntryPreviewView {
         Row({ space: $r('app.float.ds_space_sm') }) {
           SymbolGlyph($r('app.string.symbol_folder'))
             .fontSize($r('app.float.ds_icon_tiny'))
-            .fontColor([$r('app.color.ds_text_secondary')])
-            .foregroundColor($r('app.color.ds_text_secondary'))
+            .fontColor([$r('app.color.ds_text_level_secondary')])
+            .foregroundColor($r('app.color.ds_text_level_secondary'))
           Text(this.sheet.groupPath)
             .layoutWeight(1)
             .fontSize($r('app.float.ds_font_body'))
-            .fontColor($r('app.color.ds_text_secondary'))
+            .fontColor($r('app.color.ds_text_level_secondary'))
             .maxLines(1)
             .textOverflow({ overflow: TextOverflow.Ellipsis })
         }
@@ -513,7 +513,7 @@ export struct EntryPreviewView {
       Text($r('app.string.tags'))
         .fontSize($r('app.float.ds_font_label_sm'))
         .fontWeight(600)
-        .fontColor($r('app.color.ds_text_tertiary'))
+        .fontColor($r('app.color.ds_text_level_tertiary'))
       Flex({ wrap: FlexWrap.Wrap, space: {
         main: LengthMetrics.resource($r('app.float.ds_space_sm')),
         cross: LengthMetrics.resource($r('app.float.ds_space_sm')),
@@ -561,7 +561,7 @@ export struct EntryPreviewView {
         if (this.sheet.lastModified.length > 0) {
           Text($r('app.string.entry_menu_last_modified', this.sheet.lastModified))
             .fontSize($r('app.float.ds_font_label_md'))
-            .fontColor($r('app.color.ds_text_tertiary'))
+            .fontColor($r('app.color.ds_text_level_tertiary'))
         }
       }
       .width('100%')

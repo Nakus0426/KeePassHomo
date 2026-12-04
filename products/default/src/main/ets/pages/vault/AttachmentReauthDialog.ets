@@ -44,7 +44,7 @@ export struct AttachmentReauthDialog {
       symbol: $r('app.string.symbol_eye_off'),
       symbolChecked: $r('app.string.symbol_eye'),
       checked: this.passwordVisible,
-      symbolColor: $r('app.color.ds_text_secondary'),
+      symbolColor: $r('app.color.ds_text_level_secondary'),
       accessibilityLabel: this.passwordVisible ? $r('app.string.hide') : $r('app.string.show'),
       onToggle: () => this.passwordVisible = !this.passwordVisible,
     })

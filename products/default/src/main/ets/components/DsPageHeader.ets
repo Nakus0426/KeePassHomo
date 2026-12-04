@@ -155,7 +155,7 @@ export struct DsPageHeader {
               Text(this.subtitle)
                 .fontSize($r('app.float.ds_font_label_sm'))
                 .fontWeight(500)
-                .fontColor($r('app.color.ds_text_tertiary'))
+                .fontColor($r('app.color.ds_text_level_tertiary'))
                 .maxLines(1)
                 .textOverflow({ overflow: TextOverflow.Ellipsis })
             }
