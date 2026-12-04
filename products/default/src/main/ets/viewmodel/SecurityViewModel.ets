@@ -8,7 +8,7 @@ import {
   SecurityAuditReport,
   VaultEntry,
 } from '@ohos/common'
-import { LogUtil } from '@pura/harmony-utils'
+import { DateUtil, LogUtil, ResUtil } from '@pura/harmony-utils'
 import { stageOneVaultStore } from '../model/StageOneVaultStore'
 import { appSessionState } from '../state/AppSessionState'
 
@@ -30,7 +30,7 @@ export interface SecurityCategoryRow {
 }
 
 // 审计原始结果：一条 finding 一项风险，可能多条指向同一个条目。
-interface SecurityRiskFinding {
+export interface SecurityRiskFinding {
   id: string
   entryUuid: string
   type: AuditIssueType
@@ -39,9 +39,12 @@ interface SecurityRiskFinding {
   severity: AuditSeverity
   groupUuid: string
   lastModifiedAt: number
+  hasAvatar: boolean
+  // 重复密码 / 重复条目的同组其余条目；其余为空。
+  relatedEntryUuids: string[]
 }
 
-// 列表一行对应一个条目：该条目在当前筛选下的全部风险合并进同一行。
+// 风险列表一行对应一个条目：该条目在当前筛选下的全部风险合并进同一行。
 export interface SecurityRiskRow {
   id: string
   entryUuid: string
@@ -52,6 +55,51 @@ export interface SecurityRiskRow {
   severity: AuditSeverity
   groupUuid: string
   lastModifiedAt: number
+  hasAvatar: boolean
+}
+
+// 风险详情中的受影响条目：详情行只渲染摘要，头像字节随模型下发。
+export interface SecurityRiskAffectedRow {
+  uuid: string
+  title: string
+  groupPath: string
+  avatarData: ArrayBuffer | undefined
+}
+
+// 条目风险详情：由一个条目出发的全部风险与展示摘要，页面只读不推导。
+export interface SecurityRiskDetail {
+  title: string
+  groupPath: string
+  meta: string
+  avatarData: ArrayBuffer | undefined
+  url: string
+  findings: SecurityRiskFinding[]
+  affected: SecurityRiskAffectedRow[]
+  // 受影响条目来自共用密码还是重复条目，决定说明文案。
+  reusedAffected: boolean
+  hasHttp: boolean
+  resolved: boolean
+}
+
+// 详情页首帧占位：首次读取前渲染空壳，resolved 为 false 不会提前闪收尾态。
+export const EMPTY_SECURITY_RISK_DETAIL: SecurityRiskDetail = {
+  title: '',
+  groupPath: '',
+  meta: '',
+  avatarData: undefined,
+  url: '',
+  findings: [],
+  affected: [],
+  reusedAffected: false,
+  hasHttp: false,
+  resolved: false,
+}
+
+// 风险列表排序：默认严重度优先，另有最近修改与标题；严重度仍逐行展示。
+export enum RiskSortField {
+  Severity = 'severity',
+  LastModified = 'last_modified',
+  Title = 'title',
 }
 
 export interface SecurityRiskFilters {
@@ -76,6 +124,17 @@ function severityRank(severity: AuditSeverity): number {
 
 function typeRank(type: AuditIssueType): number {
   return AUDIT_CATEGORY_ORDER.indexOf(type)
+}
+
+function compareRiskRows(left: SecurityRiskRow, right: SecurityRiskRow, sort: RiskSortField): number {
+  switch (sort) {
+    case RiskSortField.LastModified:
+      return right.lastModifiedAt - left.lastModifiedAt || left.title.localeCompare(right.title)
+    case RiskSortField.Title:
+      return left.title.localeCompare(right.title)
+    default:
+      return severityRank(left.severity) - severityRank(right.severity) || left.title.localeCompare(right.title)
+  }
 }
 
 // 合并行的证据优先级：先比严重度，同严重度按分类顺序取更靠前的一条。
@@ -108,7 +167,8 @@ export function issueTypeLabel(type: AuditIssueType): Resource {
 
 // 分类图标是双色 SVG：按分类自己的严重度取色，0 项与未检测用中性版本。
 // 每个图标两套（语义色 / 中性），深浅主题各一份，见 tools/icon-migration/generate_security_icons.py。
-function categoryIcon(type: AuditIssueType, active: boolean): Resource {
+// 概览分类卡与风险详情卡共用同一份映射。
+export function issueTypeIcon(type: AuditIssueType, active: boolean): Resource {
   switch (type) {
     case AuditIssueType.Breached:
       return active ? $r('app.media.security_breach_critical') : $r('app.media.security_breach_neutral')
@@ -138,6 +198,17 @@ export class SecurityViewModel {
   @Trace categories: SecurityCategoryRow[] = []
   @Trace findings: SecurityRiskFinding[] = []
   @Trace totalFindings: number = 0
+  // 已审计的数据版本：多个常驻页面都监听 revision，同一版本只扫一次。
+  private refreshedRevision: number = -1
+
+  // 数据版本未变时直接复用上一次审计结果；revision 触发的刷新都走这里。
+  refreshIfStale(revision: number): void {
+    if (this.refreshedRevision === revision) {
+      return
+    }
+    this.refreshedRevision = revision
+    this.refresh()
+  }
 
   // 每次进入安全中心或保险库数据变化后重扫；本地审计为毫秒级，不做持久化。
   refresh(): void {
@@ -165,6 +236,7 @@ export class SecurityViewModel {
   }
 
   private clear(): void {
+    this.refreshedRevision = -1
     this.state = SecurityOverviewState.Empty
     this.score = 0
     this.scannedEntries = 0
@@ -184,7 +256,7 @@ export class SecurityViewModel {
       return {
         type: category.type,
         name: issueTypeLabel(category.type),
-        icon: categoryIcon(category.type, active),
+        icon: issueTypeIcon(category.type, active),
         countText: this.countText(category),
         severity: category.severity,
         enabled: active,
@@ -201,9 +273,67 @@ export class SecurityViewModel {
         severity: finding.severity,
         groupUuid: entry.groupUuid,
         lastModifiedAt: entry.lastModifiedAt,
+        hasAvatar: entry.hasAvatar,
+        relatedEntryUuids: finding.relatedEntryUuids,
       }
     })
     this.state = report.findings.length === 0 ? SecurityOverviewState.NoRisk : SecurityOverviewState.Normal
+  }
+
+  // 风险详情：一次取出该条目的全部风险；调用方打开页面时读取一次即可。
+  findingsForEntry(entryUuid: string): SecurityRiskFinding[] {
+    return this.findings.filter((finding: SecurityRiskFinding) => finding.entryUuid === entryUuid)
+  }
+
+  // 条目风险详情：摘要、受影响条目与收尾态都在这里一次算好，页面不再自行推导。
+  detailForEntry(entryUuid: string): SecurityRiskDetail {
+    if (entryUuid.length === 0 || appSessionState.vaultLocked) {
+      return EMPTY_SECURITY_RISK_DETAIL
+    }
+    const entry: VaultEntry = stageOneVaultStore.entry(entryUuid)
+    const findings: SecurityRiskFinding[] = this.findingsForEntry(entryUuid)
+    const related: Set<string> = new Set<string>()
+    let reused: boolean = false
+    let hasHttp: boolean = false
+    for (const finding of findings) {
+      if (finding.type === AuditIssueType.ReusedPassword) {
+        reused = true
+      }
+      if (finding.type === AuditIssueType.InsecureHttp) {
+        hasHttp = true
+      }
+      if (finding.type === AuditIssueType.ReusedPassword || finding.type === AuditIssueType.DuplicateEntry) {
+        for (const uuid of finding.relatedEntryUuids) {
+          related.add(uuid)
+        }
+      }
+    }
+    const affected: SecurityRiskAffectedRow[] = []
+    related.forEach((uuid: string) => {
+      const relatedEntry: VaultEntry = stageOneVaultStore.entry(uuid)
+      affected.push({
+        uuid: uuid,
+        title: relatedEntry.title,
+        groupPath: relatedEntry.groupPath,
+        avatarData: stageOneVaultStore.loadEntryAvatar(uuid),
+      })
+    })
+    return {
+      title: entry.title.length > 0
+        ? entry.title : ResUtil.getStringSync($r('app.string.security_unnamed_entry').id),
+      groupPath: entry.groupPath,
+      meta: entry.lastModifiedAt > 0
+        ? ResUtil.getStringSync($r('app.string.entry_menu_last_modified').id,
+          [DateUtil.getFormatDateStr(entry.lastModifiedAt, 'yyyy-MM-dd')])
+        : '',
+      avatarData: stageOneVaultStore.loadEntryAvatar(entryUuid),
+      url: stageOneVaultStore.field(entry, 'URL'),
+      findings: findings,
+      affected: affected,
+      reusedAffected: reused,
+      hasHttp: hasHttp,
+      resolved: findings.length === 0,
+    }
   }
 
   private countText(category: AuditCategorySummary): ResourceStr {
@@ -218,7 +348,7 @@ export class SecurityViewModel {
 
   // 风险列表筛选：严重度、类型与分组叠加；预设类型从概览行带入。
   // 结果按条目合并：同一条目在当前筛选下只占一行，证据取优先级最高的一条，其余计入 moreCount。
-  filteredFindings(filters: SecurityRiskFilters): SecurityRiskRow[] {
+  filteredFindings(filters: SecurityRiskFilters, sort: RiskSortField = RiskSortField.Severity): SecurityRiskRow[] {
     const groups: Set<string> = new Set(filters.groupUuids)
     const visible: SecurityRiskFinding[] = this.findings.filter((row: SecurityRiskFinding) => {
       if (filters.severity !== undefined && row.severity !== filters.severity) {
@@ -247,6 +377,7 @@ export class SecurityViewModel {
           severity: finding.severity,
           groupUuid: finding.groupUuid,
           lastModifiedAt: finding.lastModifiedAt,
+          hasAvatar: finding.hasAvatar,
         })
         continue
       }
@@ -258,6 +389,7 @@ export class SecurityViewModel {
         topTypes[index] = finding.type
       }
     }
+    rows.sort((left: SecurityRiskRow, right: SecurityRiskRow): number => compareRiskRows(left, right, sort))
     return rows
   }
 }

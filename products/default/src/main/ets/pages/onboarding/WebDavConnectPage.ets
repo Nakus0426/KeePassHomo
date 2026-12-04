@@ -511,7 +511,9 @@ export struct WebDavConnectPage {
       showPassword: this.passwordVisible,
       tone: this.passwordFieldTone,
       disabled: this.viewModel.advancing,
-      trailingBuilder: this.passwordToggle,
+      trailingBuilder: () => {
+        this.passwordToggle()
+      },
       onChange: (value: string) => this.viewModel.setPassword(value),
     })
   }

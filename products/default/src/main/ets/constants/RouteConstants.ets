@@ -24,3 +24,5 @@ export const ROUTE_SETTINGS: string = 'settings'
 export const ROUTE_GROUP_MANAGER: string = 'groupManager'
 
 export const ROUTE_SECURITY_RISKS: string = 'securityRisks'
+
+export const ROUTE_SECURITY_RISK_DETAIL: string = 'securityRiskDetail'

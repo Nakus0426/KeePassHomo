@@ -41,7 +41,7 @@ struct EntrySheetFavoriteAction {
     FavoriteToggle({
       visible: this.sheet.editing || !this.sheet.readOnly,
       favorite: this.sheet.editing ? this.sheet.draft.favorite : this.sheet.favorite,
-      clickable: !this.app.busy && !this.chrome.switching,
+      clickable: !this.app.busy,
       iconSizeOverride: $r('app.float.ds_icon_md'),
       onToggle: () => this.onToggle(),
     })
@@ -78,7 +78,7 @@ struct EntrySheetHeader {
     return [{
       icon: $r('app.string.symbol_more'),
       label: $r('app.string.more'),
-      enabled: !this.app.busy && !this.chrome.switching,
+      enabled: !this.app.busy,
       onTap: () => {},
     }]
   }
@@ -100,7 +100,7 @@ struct EntrySheetHeader {
       headerSize: DsPageHeaderSize.Small,
       showBack: false,
       showClose: true,
-      closeEnabled: !this.app.busy && !this.chrome.switching,
+      closeEnabled: !this.app.busy,
       actions: this.headerActions,
       actionsBuilder: this.favoriteAction,
       onClose: () => this.onClose(),
@@ -285,6 +285,10 @@ export struct EntrySheet {
   }
 
   private async toggleArchived(): Promise<void> {
+    // 归档会收起面板，与形态转场撞车。
+    if (this.chrome.switching) {
+      return
+    }
     const archived: boolean = this.sheet.previewEntry?.archived === true
     if (await this.viewModel.toggleArchived(this.sheet.entryUuid)) {
       DsToastHost.show(this.getUIContext(), archived ? $r('app.string.entry_restored') : $r('app.string.entry_archived'))
@@ -384,7 +388,7 @@ export struct EntrySheet {
       DsButton({
         variant: DsButtonVariant.Text,
         iconOnly: true,
-        disabled: this.viewModel.busy || this.chrome.switching,
+        disabled: this.viewModel.busy,
         accessibilityLabelResource: $r('app.string.more'),
         menuBuilder: this.overflowMenu,
         menuOptions: {
@@ -413,6 +417,9 @@ export struct EntrySheet {
       chrome: this.chrome,
       onToggleFavorite: () => this.toggleFavorite(),
       onClose: () => {
+        if (this.chrome.switching) {
+          return
+        }
         if (this.editing) {
           this.chrome.editor?.requestExit()
         } else {
@@ -428,8 +435,12 @@ export struct EntrySheet {
       label: this.editing ? $r('app.string.save') : $r('app.string.edit'),
       fullWidth: true,
       loading: this.editing && this.chrome.editor?.saveGate.visible === true,
-      disabled: this.chrome.switching || (this.editing ? this.chrome.editor === undefined : this.viewModel.busy),
+      // 转场中不改禁用态：禁用色会被 300ms 反馈动画拉成一段可见的灰。
+      disabled: this.viewModel.busy,
       onTap: () => {
+        if (this.chrome.switching) {
+          return
+        }
         if (this.editing) {
           this.chrome.editor?.save()
         } else {

@@ -5,6 +5,7 @@ import { parseSshKeys, SSH_KEYS_FIELD, SshKeyDraft } from '../model/SshKeyPayloa
 import { stageOneVaultStore } from '../model/StageOneVaultStore'
 import { AppViewModel, appViewModel } from './AppViewModel'
 import { EntryEditorViewModel } from './EntryEditorViewModel'
+import { EntryRepairTarget } from './EntryRepairTarget'
 import { ENTRY_FIELD_CARD_NUMBER, ENTRY_FIELD_CARD_TYPE, formatEntryTime } from './EntryPresentation'
 
 const CARD_ISSUER_KEY: string = 'Issuer'
@@ -34,6 +35,8 @@ export enum EntrySheetMode {
 export class EntrySheetViewModel {
   @Trace visible: boolean = false
   @Trace mode: EntrySheetMode = EntrySheetMode.Preview
+  // 从风险详情打开编辑时的落点；编辑器消费一次后复位。
+  @Trace repairTarget: EntryRepairTarget = EntryRepairTarget.None
   // 目标条目 uuid；空串表示新建，没有预览态。
   @Trace entryUuid: string = ''
   // 新建时选定的模板类型：编辑会话内固定，不随条目内容变化。
@@ -220,14 +223,17 @@ export class EntrySheetViewModel {
     this.newEntryTemplate = template
     this.newEntryGroupUuid = groupUuid
     this.editFromPreview = false
+    this.repairTarget = EntryRepairTarget.None
     this.mode = EntrySheetMode.Edit
     this.prepareDraft()
     this.visible = true
   }
 
-  openEntry(entryUuid: string, mode: EntrySheetMode): void {
+  openEntry(entryUuid: string, mode: EntrySheetMode,
+    repairTarget: EntryRepairTarget = EntryRepairTarget.None): void {
     this.entryUuid = entryUuid
     this.editFromPreview = false
+    this.repairTarget = repairTarget
     this.mode = mode
     if (mode === EntrySheetMode.Edit) {
       this.prepareDraft()
@@ -273,6 +279,7 @@ export class EntrySheetViewModel {
     this.visible = false
     this.mode = EntrySheetMode.Preview
     this.editFromPreview = false
+    this.repairTarget = EntryRepairTarget.None
     this.expandedFields = new Set<string>()
     this.draft.reset()
     if (this.homeDirty) {

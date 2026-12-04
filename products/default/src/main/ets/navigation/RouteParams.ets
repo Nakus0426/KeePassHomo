@@ -7,3 +7,8 @@ export interface WelcomeParam {
 export interface SecurityRiskListParam {
   type: string
 }
+
+// 风险详情入参：只带条目 uuid，风险与条目内容由本地审计和保险库重新读取。
+export interface SecurityRiskDetailParam {
+  entryUuid: string
+}

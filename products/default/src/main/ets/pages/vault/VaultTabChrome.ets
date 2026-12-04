@@ -4,9 +4,9 @@ import { ModuleTabChrome } from '../../components/ModuleTabChrome'
 import { PASSWORD_FONT_FAMILY } from '../../constants/FontConstants'
 import { ResUtil } from '@pura/harmony-utils'
 import { AnimationTokens, VaultGroup } from '@ohos/common'
-import { DsBadge, DsBadgeSize } from '../../components/DsBadge'
 import { DsButton, DsButtonVariant } from '../../components/DsButton'
-import { DsContextMenu, dsMenuOptions } from '../../components/DsContextMenu'
+import { DsContextMenu } from '../../components/DsContextMenu'
+import { DsFilterIconButton } from '../../components/DsFilterIconButton'
 import { DsInput } from '../../components/DsInput'
 import { DsMenuItem } from '../../components/DsMenuItem'
 import { DsSegmentedSwitch, DsSegmentedSwitchItem } from '../../components/DsSegmentedSwitch'
@@ -20,7 +20,6 @@ import { dsTagFilterSheetHeight, TagFilterSheet } from './TagFilterSheet'
 
 // 设计稿：模式切换固定 216（3 × 72），右侧三个图标按钮各 32、间距 8。
 const SWITCH_WIDTH_VP: number = 216
-const ACTION_SIZE_VP: number = 32
 
 @ComponentV2
 struct VaultHeaderBar {
@@ -358,61 +357,35 @@ struct VaultFilter {
         }
         .width(SWITCH_WIDTH_VP)
 
+        // 三个筛选图标统一：图标保持次级色，偏离默认时只在右上角加圆点角标。
         Row({ space: $r('app.float.ds_space_sm') }) {
-          DsButton({
-            variant: DsButtonVariant.Text,
-            buttonSize: DsControlSize.Small,
-            iconOnly: true,
-            leadingIcon: this.home.isGroupFiltering
-              ? $r('app.string.symbol_folder_filled') : $r('app.string.symbol_folder'),
-            iconSizeOverride: $r('app.float.ds_icon_sm'),
-            iconColorOverride: this.home.isGroupFiltering
-              ? $r('app.color.ds_primary') : $r('app.color.ds_text_level_secondary'),
-            accessibilityLabelResource: $r('app.string.filter_group_a11y'),
+          DsFilterIconButton({
+            icon: $r('app.string.symbol_folder'),
+            accessibilityLabel: $r('app.string.filter_group_a11y'),
+            active: this.home.isGroupFiltering,
             onTap: () => this.groupPickerVisible = true,
           })
 
-          Stack({ alignContent: Alignment.TopEnd }) {
-            DsButton({
-              variant: DsButtonVariant.Text,
-              buttonSize: DsControlSize.Small,
-              iconOnly: true,
-              leadingIcon: $r('app.string.symbol_label'),
-              iconSizeOverride: $r('app.float.ds_icon_sm'),
-              iconColorOverride: this.home.isTagFiltering
-                ? $r('app.color.ds_primary') : $r('app.color.ds_text_level_secondary'),
-              accessibilityLabelResource: $r('app.string.filter_tag_a11y'),
-              onTap: () => this.openTagFilter(),
-            })
+          DsFilterIconButton({
+            icon: $r('app.string.symbol_label'),
+            accessibilityLabel: $r('app.string.filter_tag_a11y'),
+            active: this.home.isTagFiltering,
+            onTap: () => this.openTagFilter(),
+          })
+            .bindSheet($$this.tagSheetVisible, this.tagSheet(), dsSheetOptions({
+              detents: [this.tagSheetHeight],
+              // 系统控制条样式与设计不符，面板只用 DsHalfModalSheet 自绘拖拽条。
+              dragBar: false,
+              onDisappear: () => {
+                this.tagSheetVisible = false
+              },
+            }))
 
-            if (this.home.isTagFiltering) {
-              DsBadge({ badgeSize: DsBadgeSize.Medium })
-                .margin({ top: -2, right: -2 })
-            }
-          }
-          .width(ACTION_SIZE_VP)
-          .height(ACTION_SIZE_VP)
-          .clip(false)
-          .bindSheet($$this.tagSheetVisible, this.tagSheet(), dsSheetOptions({
-            detents: [this.tagSheetHeight],
-            // 系统控制条样式与设计不符，面板只用 DsHalfModalSheet 自绘拖拽条。
-            dragBar: false,
-            onDisappear: () => {
-              this.tagSheetVisible = false
-            },
-          }))
-
-          DsButton({
-            variant: DsButtonVariant.Text,
-            buttonSize: DsControlSize.Small,
-            iconOnly: true,
-            leadingIcon: $r('app.string.symbol_sort'),
-            iconSizeOverride: $r('app.float.ds_icon_sm'),
-            iconColorOverride: this.home.sortField === VaultSortField.LastModified
-              ? $r('app.color.ds_primary') : $r('app.color.ds_text_level_secondary'),
-            accessibilityLabelResource: $r('app.string.filter_sort_a11y'),
+          DsFilterIconButton({
+            icon: $r('app.string.symbol_sort'),
+            accessibilityLabel: $r('app.string.filter_sort_a11y'),
+            active: this.home.sortField !== VaultSortField.Title,
             menuBuilder: this.sortMenu,
-            menuOptions: dsMenuOptions(Placement.BottomRight),
           })
         }
         .alignItems(VerticalAlign.Center)

@@ -1,4 +1,5 @@
 import { AnimationTokens } from '@ohos/common'
+import { stageOneVaultStore } from '../model/StageOneVaultStore'
 import { EntryAvatar } from './EntryAvatar'
 
 export enum DsRiskRowTone {
@@ -18,10 +19,33 @@ export struct DsRiskRow {
   @Param timeText: string = ''
   @Param severityText: ResourceStr = ''
   @Param tone: DsRiskRowTone = DsRiskRowTone.Hint
+  // 行首头像与保险库首页同规：有保存头像就显示图片，没有才回退首字母。
+  @Param entryUuid: string = ''
+  @Param hasAvatar: boolean = false
+  // 数据版本变化（条目保存后 ++）时重新读取头像字节。
+  @Param avatarVersion: number = 0
   @Event onRowClick: () => void = () => {
   }
   @Local private hovered: boolean = false
   @Local private pressed: boolean = false
+  @Local private avatarData: ArrayBuffer | undefined = undefined
+
+  aboutToAppear(): void {
+    this.refreshAvatar()
+  }
+
+  @Monitor('entryUuid', 'avatarVersion')
+  onAvatarSourceChanged(): void {
+    this.refreshAvatar()
+  }
+
+  private refreshAvatar(): void {
+    if (this.entryUuid.length === 0 || !this.hasAvatar) {
+      this.avatarData = undefined
+      return
+    }
+    this.avatarData = stageOneVaultStore.loadEntryAvatar(this.entryUuid)
+  }
 
   private severityColor(): ResourceColor {
     switch (this.tone) {
@@ -38,6 +62,7 @@ export struct DsRiskRow {
     Row({ space: $r('app.float.ds_space_md') }) {
       EntryAvatar({
         title: this.title,
+        avatarData: this.avatarData,
         avatarSize: $r('app.float.ds_entry_avatar_size'),
         initialsFontSize: $r('app.float.ds_font_label_sm'),
         initialsFontWeight: 600,
@@ -96,6 +121,12 @@ export struct DsRiskRow {
       }
       .layoutWeight(1)
       .alignItems(HorizontalAlign.Start)
+
+      // 与保险库首页条目行一致：行尾 24 箭头，三级文字色，随行垂直居中。
+      SymbolGlyph($r('app.string.symbol_chevron_right'))
+        .fontSize($r('app.float.ds_entry_action_icon'))
+        .fontColor([$r('app.color.ds_text_level_tertiary')])
+        .foregroundColor($r('app.color.ds_text_level_tertiary'))
     }
     .width('100%')
     .height($r('app.float.ds_entry_row_height'))

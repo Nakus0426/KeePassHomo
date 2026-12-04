@@ -34,6 +34,11 @@
       "name": "securityRisks",
       "pageSourceFile": "src/main/ets/pages/security/RiskListPage.ets",
       "buildFunction": "riskListPageBuilder"
+    },
+    {
+      "name": "securityRiskDetail",
+      "pageSourceFile": "src/main/ets/pages/security/RiskDetailPage.ets",
+      "buildFunction": "riskDetailPageBuilder"
     }
   ]
 }

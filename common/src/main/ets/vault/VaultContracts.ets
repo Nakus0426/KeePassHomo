@@ -143,6 +143,8 @@ export interface AuditFinding {
   entryUuid: string;
   entryTitle: string;
   evidence: string;
+  // 重复密码 / 重复条目：同组其余条目的 uuid，详情页据此列出受影响条目；其余类型为空。
+  relatedEntryUuids: string[];
 }
 
 // 分类汇总：count 是概览里「N 项 / N 组」，entryCount 是受影响条目数；

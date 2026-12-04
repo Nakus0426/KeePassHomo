@@ -318,7 +318,9 @@ export struct CreateVaultPage {
         showPassword: this.masterPasswordVisible,
         tone: this.submitted && this.form.masterPasswordController.status === Status.Invalid
           ? DsInputTone.Error : DsInputTone.Default,
-        trailingBuilder: this.masterPasswordTrailing,
+        trailingBuilder: () => {
+          this.masterPasswordTrailing()
+        },
         onChange: (value: string) => {
           this.form.setMasterPassword(value)
           if (this.submitted) {
@@ -334,7 +336,9 @@ export struct CreateVaultPage {
         showPassword: this.confirmPasswordVisible,
         tone: this.submitted && this.form.confirmPasswordController.status === Status.Invalid
           ? DsInputTone.Error : DsInputTone.Default,
-        trailingBuilder: this.confirmPasswordToggle,
+        trailingBuilder: () => {
+          this.confirmPasswordToggle()
+        },
         onChange: (value: string) => {
           this.form.setConfirmPassword(value)
           if (this.submitted) {

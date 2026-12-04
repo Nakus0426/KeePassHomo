@@ -8,9 +8,9 @@ import {
   VaultGroup,
 } from '@ohos/common'
 import { HideMode, HdsNavDestination } from '@kit.UIDesignKit'
-import { DsButton, DsButtonTone, DsButtonVariant } from '../../components/DsButton'
-import { DsContextMenu, dsMenuOptions } from '../../components/DsContextMenu'
-import { DsControlSize } from '../../components/DsControlSize'
+import { DsButton, DsButtonTone } from '../../components/DsButton'
+import { DsContextMenu } from '../../components/DsContextMenu'
+import { DsFilterIconButton } from '../../components/DsFilterIconButton'
 import { DsGroupPicker, GroupPickerSource } from '../../components/DsGroupPicker'
 import { LEVEL_TRANSITION_OFFSET_RATIO } from '../../components/GroupPickerShared'
 import { DsMenuItem } from '../../components/DsMenuItem'
@@ -20,14 +20,14 @@ import { DsRiskRow } from '../../components/DsRiskRow'
 import { DsSegmentedSwitch, DsSegmentedSwitchItem } from '../../components/DsSegmentedSwitch'
 import { dsResizableSheetOptions } from '../../components/DsSheetOptions'
 import { TAB_BAR_FLOAT_TOP_INSET_VP } from '../../constants/TabBarMetrics'
+import { ROUTE_SECURITY_RISK_DETAIL } from '../../constants/RouteConstants'
 import { stageOneVaultStore } from '../../model/StageOneVaultStore'
 import { appRouter } from '../../navigation/AppRouter'
-import { appSessionState } from '../../state/AppSessionState'
-import { SecurityRiskListParam } from '../../navigation/RouteParams'
+import { SecurityRiskDetailParam, SecurityRiskListParam } from '../../navigation/RouteParams'
 import { AppViewModel, appViewModel } from '../../viewmodel/AppViewModel'
-import { EntrySheetMode, entrySheetViewModel } from '../../viewmodel/EntrySheetViewModel'
 import {
   issueTypeLabel,
+  RiskSortField,
   securityViewModel,
   SecurityRiskRow,
   SecurityViewModel,
@@ -71,6 +71,8 @@ export struct RiskListPage {
   @Local private typeFilter: AuditIssueType | undefined = undefined
   // 选中的分组及其全部后代 uuid；空数组表示不按分组筛选。
   @Local private groupUuids: string[] = []
+  // 排序方式：默认严重度优先，切筛选不改排序，「清除筛选」恢复默认。
+  @Local private sortField: RiskSortField = RiskSortField.Severity
   // 列表快照：筛选或审计结果变化时整体替换，build 里不再重复全量过滤。
   @Local private rows: SecurityRiskRow[] = []
   @Local private groupPickerVisible: boolean = false
@@ -89,14 +91,12 @@ export struct RiskListPage {
   private readonly now: number = Date.now()
 
   aboutToAppear(): void {
-    if (securityViewModel.findings.length === 0) {
-      securityViewModel.refresh()
-    }
+    securityViewModel.refreshIfStale(this.app.revision)
     const param: SecurityRiskListParam | undefined = appRouter.topParam() as SecurityRiskListParam | undefined
     if (param !== undefined && param.type.length > 0) {
       this.typeFilter = param.type as AuditIssueType
     }
-    this.rows = this.rowsFor(this.severityIndex, this.typeFilter, this.groupUuids)
+    this.rows = this.rowsFor(this.severityIndex, this.typeFilter, this.groupUuids, this.sortField)
   }
 
   aboutToDisappear(): void {
@@ -105,17 +105,17 @@ export struct RiskListPage {
 
   @Monitor('app.revision')
   onVaultDataChanged(): void {
-    this.viewModel.refresh()
-    this.rows = this.rowsFor(this.severityIndex, this.typeFilter, this.groupUuids)
+    this.viewModel.refreshIfStale(this.app.revision)
+    this.rows = this.rowsFor(this.severityIndex, this.typeFilter, this.groupUuids, this.sortField)
   }
 
   private rowsFor(severityIndex: number, type: AuditIssueType | undefined,
-    groupUuids: string[]): SecurityRiskRow[] {
+    groupUuids: string[], sortField: RiskSortField): SecurityRiskRow[] {
     return this.viewModel.filteredFindings({
       severity: SEVERITY_FILTERS[severityIndex],
       type: type,
       groupUuids: groupUuids,
-    })
+    }, sortField)
   }
 
   // 标题随类型筛选变化：未筛选为「全部风险」，否则为当前类型名。
@@ -129,18 +129,20 @@ export struct RiskListPage {
   // 用户改筛选：结果有变化才播一次过渡。有空间顺序的变化（严重度）横移，
   // 方向不明变化（类型、分组、清除）交叉溶解；结果相同时只更新筛选状态，不播动画、不闪。
   private switchFilters(severityIndex: number, typeFilter: AuditIssueType | undefined,
-    groupUuids: string[], directional: boolean, forward: boolean = true): void {
-    const nextRows: SecurityRiskRow[] = this.rowsFor(severityIndex, typeFilter, groupUuids)
+    groupUuids: string[], sortField: RiskSortField, directional: boolean, forward: boolean = true): void {
+    const nextRows: SecurityRiskRow[] = this.rowsFor(severityIndex, typeFilter, groupUuids, sortField)
     if (sameRows(nextRows, this.rows)) {
       this.severityIndex = severityIndex
       this.typeFilter = typeFilter
       this.groupUuids = groupUuids
+      this.sortField = sortField
       return
     }
     const swap: () => void = (): void => {
       this.severityIndex = severityIndex
       this.typeFilter = typeFilter
       this.groupUuids = groupUuids
+      this.sortField = sortField
       this.rows = nextRows
       if (nextRows.length > 0) {
         this.scroller.scrollTo({ xOffset: 0, yOffset: 0, animation: false })
@@ -243,26 +245,35 @@ export struct RiskListPage {
   }
 
   private clearFilters(): void {
-    this.switchFilters(0, undefined, [], false)
+    // 清除筛选同时把排序恢复默认，与保险库首页的重置口径一致。
+    this.switchFilters(0, undefined, [], RiskSortField.Severity, false)
   }
 
   private selectType(type: AuditIssueType | undefined): void {
     if (this.typeFilter === type) {
       return
     }
-    this.switchFilters(this.severityIndex, type, this.groupUuids, false)
+    this.switchFilters(this.severityIndex, type, this.groupUuids, this.sortField, false)
   }
 
-  private openEntry(row: SecurityRiskRow): void {
-    if (appSessionState.vaultLocked || entrySheetViewModel.visible) {
+  // 排序与筛选共用同一段内容过渡：方向不明，交叉溶解；结果顺序不变时只更新状态。
+  private selectSort(field: RiskSortField): void {
+    if (this.sortField === field) {
       return
     }
-    entrySheetViewModel.openEntry(row.entryUuid, EntrySheetMode.Preview)
+    this.switchFilters(this.severityIndex, this.typeFilter, this.groupUuids, field, false)
+  }
+
+  // 列表行进入条目的风险详情；详情内的摘要卡再进入条目预览。
+  private openRiskDetail(row: SecurityRiskRow): void {
+    const param: SecurityRiskDetailParam = { entryUuid: row.entryUuid }
+    appRouter.push(ROUTE_SECURITY_RISK_DETAIL, param)
   }
 
   private pickGroup(groupUuid: string): void {
     this.groupPickerVisible = false
-    this.switchFilters(this.severityIndex, this.typeFilter, stageOneVaultStore.subtreeUuids(groupUuid), false)
+    this.switchFilters(this.severityIndex, this.typeFilter, stageOneVaultStore.subtreeUuids(groupUuid),
+      this.sortField, false)
   }
 
   // 与保险库首页一致：返回键、边缘返回手势先交给选择器退回上一层，其余原因按默认关闭。
@@ -274,14 +285,15 @@ export struct RiskListPage {
     action.dismiss()
   }
 
+  // 类型菜单与排序菜单共用同一套标题与勾选行。
   @Builder
-  private typeMenuHeader() {
+  private menuHeader(title: Resource, subtitle: Resource) {
     Column({ space: $r('app.float.ds_space_2') }) {
-      Text($r('app.string.security_filter_type'))
+      Text(title)
         .fontSize($r('app.float.ds_font_body'))
         .fontWeight(600)
         .fontColor($r('app.color.ds_text_primary'))
-      Text($r('app.string.security_filter_type_hint'))
+      Text(subtitle)
         .fontSize($r('app.float.ds_font_label_sm'))
         .fontColor($r('app.color.ds_text_level_secondary'))
     }
@@ -294,9 +306,9 @@ export struct RiskListPage {
     .backgroundColor($r('app.color.ds_surface_low'))
   }
 
-  // 与保险库首页排序菜单一致：当前类型在行末显示 primary 勾选，其余行留空。
+  // 与保险库首页菜单一致：当前项在行末显示 primary 勾选，其余行留空。
   @LocalBuilder
-  private typeRow(label: Resource, type: AuditIssueType | undefined) {
+  private menuChoiceRow(label: Resource, selected: boolean) {
     Row() {
       Text(label)
         .fontSize($r('app.float.ds_font_body'))
@@ -305,7 +317,7 @@ export struct RiskListPage {
 
       Blank()
 
-      if (this.typeFilter === type) {
+      if (selected) {
         SymbolGlyph($r('app.string.symbol_check'))
           .fontSize($r('app.float.ds_icon_sm'))
           .fontColor([$r('app.color.ds_primary')])
@@ -326,14 +338,14 @@ export struct RiskListPage {
     Column() {
       DsMenuItem({
         customRow: () => {
-          this.typeRow($r('app.string.security_filter_all_types'), undefined)
+          this.menuChoiceRow($r('app.string.security_filter_all_types'), this.typeFilter === undefined)
         },
         onAction: () => this.selectType(undefined),
       })
       ForEach(AUDIT_CATEGORY_ORDER, (type: AuditIssueType) => {
         DsMenuItem({
           customRow: () => {
-            this.typeRow(issueTypeLabel(type), type)
+            this.menuChoiceRow(issueTypeLabel(type), this.typeFilter === type)
           },
           onAction: () => this.selectType(type),
         })
@@ -346,10 +358,50 @@ export struct RiskListPage {
   private typeMenu() {
     DsContextMenu({
       header: () => {
-        this.typeMenuHeader()
+        this.menuHeader($r('app.string.security_filter_type'),
+          $r('app.string.security_filter_type_hint'))
       },
       content: () => {
         this.typeMenuContent()
+      },
+    })
+  }
+
+  @LocalBuilder
+  private sortMenuContent() {
+    Column() {
+      DsMenuItem({
+        customRow: () => {
+          this.menuChoiceRow($r('app.string.security_sort_severity'),
+            this.sortField === RiskSortField.Severity)
+        },
+        onAction: () => this.selectSort(RiskSortField.Severity),
+      })
+      DsMenuItem({
+        customRow: () => {
+          this.menuChoiceRow($r('app.string.sort_by_modified'), this.sortField === RiskSortField.LastModified)
+        },
+        onAction: () => this.selectSort(RiskSortField.LastModified),
+      })
+      DsMenuItem({
+        customRow: () => {
+          this.menuChoiceRow($r('app.string.sort_by_title'), this.sortField === RiskSortField.Title)
+        },
+        onAction: () => this.selectSort(RiskSortField.Title),
+      })
+    }
+    .width('100%')
+  }
+
+  @LocalBuilder
+  private sortMenu() {
+    DsContextMenu({
+      header: () => {
+        this.menuHeader($r('app.string.sort_menu_title'),
+          $r('app.string.security_sort_menu_subtitle'))
+      },
+      content: () => {
+        this.sortMenuContent()
       },
     })
   }
@@ -371,35 +423,33 @@ export struct RiskListPage {
         selectedIndex: this.severityIndex,
         transparentBackground: true,
         onSelect: (index: number) => {
-          this.switchFilters(index, this.typeFilter, this.groupUuids, true, index > this.severityIndex)
+          this.switchFilters(index, this.typeFilter, this.groupUuids, this.sortField, true,
+            index > this.severityIndex)
           this.app.recordActivity()
         },
       })
         .layoutWeight(1)
 
-      DsButton({
-        variant: DsButtonVariant.Text,
-        buttonSize: DsControlSize.Small,
-        iconOnly: true,
-        leadingIcon: $r('app.string.symbol_label'),
-        iconSizeOverride: $r('app.float.ds_icon_sm'),
-        iconColorOverride: this.typeFilter !== undefined
-          ? $r('app.color.ds_primary') : $r('app.color.ds_text_level_secondary'),
-        accessibilityLabelResource: $r('app.string.security_filter_type'),
+      // 三个筛选图标统一：图标保持次级色，偏离默认时只在右上角加圆点角标。
+      DsFilterIconButton({
+        icon: $r('app.string.symbol_label'),
+        accessibilityLabel: $r('app.string.security_filter_type'),
+        active: this.typeFilter !== undefined,
         menuBuilder: this.typeMenu,
-        menuOptions: dsMenuOptions(Placement.BottomRight),
       })
 
-      DsButton({
-        variant: DsButtonVariant.Text,
-        buttonSize: DsControlSize.Small,
-        iconOnly: true,
-        leadingIcon: $r('app.string.symbol_folder'),
-        iconSizeOverride: $r('app.float.ds_icon_sm'),
-        iconColorOverride: this.groupUuids.length > 0
-          ? $r('app.color.ds_primary') : $r('app.color.ds_text_level_secondary'),
-        accessibilityLabelResource: $r('app.string.security_filter_group'),
+      DsFilterIconButton({
+        icon: $r('app.string.symbol_folder'),
+        accessibilityLabel: $r('app.string.security_filter_group'),
+        active: this.groupUuids.length > 0,
         onTap: () => this.groupPickerVisible = true,
+      })
+
+      DsFilterIconButton({
+        icon: $r('app.string.symbol_sort'),
+        accessibilityLabel: $r('app.string.filter_sort_a11y'),
+        active: this.sortField !== RiskSortField.Severity,
+        menuBuilder: this.sortMenu,
       })
     }
     .width('100%')
@@ -422,7 +472,10 @@ export struct RiskListPage {
       timeText: relativeTime(item.item.lastModifiedAt, this.now),
       severityText: severityLabel(item.item.severity),
       tone: severityRowTone(item.item.severity),
-      onRowClick: () => this.openEntry(item.item),
+      entryUuid: item.item.entryUuid,
+      hasAvatar: item.item.hasAvatar,
+      avatarVersion: this.app.revision,
+      onRowClick: () => this.openRiskDetail(item.item),
     })
   }
 

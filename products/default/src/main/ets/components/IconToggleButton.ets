@@ -73,7 +73,11 @@ export struct IconToggleButton {
       iconOnly: true,
       disabled: !this.clickable,
       accessibilityLabelResource: this.accessibilityLabel,
-      contentBuilder: this.iconContent,
+      // 每次 build 新建闭包：稳定引用会让 DsButton 复用旧内容，
+      // checked 变化时 iconContent 不会重算，图标停在旧状态。
+      contentBuilder: () => {
+        this.iconContent()
+      },
       onTap: () => this.onToggle(),
     })
       .monopolizeEvents(this.exclusive)

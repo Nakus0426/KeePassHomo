@@ -4,6 +4,7 @@ import { DsButton, DsButtonTone, DsButtonVariant } from '../../components/DsButt
 import { DS_PAGE_HEADER_HEIGHT_VP } from '../../components/DsPageHeader'
 import { DsNotice, DsNoticeTone } from '../../components/DsNotice'
 import { DsTag, DsTagSize, DsTagTone } from '../../components/DsTag'
+import { DsToastHost } from '../../components/DsToast'
 import { ROUTE_SECURITY_RISKS } from '../../constants/RouteConstants'
 import { TAB_BAR_FLOAT_TOP_INSET_VP } from '../../constants/TabBarMetrics'
 import { appRouter } from '../../navigation/AppRouter'
@@ -81,16 +82,28 @@ export struct SecurityPage {
 
   // 加载态走延时门：扫描超过 400ms 才显示，本地审计不会触发。
   // 失败提示的插入/移除会改变下方布局，放进 animateTo 让内容位移与提示过渡一起播。
-  private scan(animated: boolean): void {
+  // 只有用户手动重新检测才播结果 toast；进入页面和 revision 触发的后台扫描保持安静。
+  private scan(animated: boolean, notifyResult: boolean = false): void {
     this.loadingGate.setActive(true)
-    if (animated) {
-      this.getUIContext().animateTo(AnimationTokens.FEEDBACK_ANIMATION, () => {
+    // 手动重新检测强制重扫；revision 触发的后台扫描复用同一版本已有的结果。
+    const refresh: () => void = (): void => {
+      if (notifyResult) {
         this.viewModel.refresh()
-      })
+      } else {
+        this.viewModel.refreshIfStale(this.app.revision)
+      }
+    }
+    if (animated) {
+      this.getUIContext().animateTo(AnimationTokens.FEEDBACK_ANIMATION, refresh)
     } else {
-      this.viewModel.refresh()
+      refresh()
     }
     this.loadingGate.setActive(false)
+    if (notifyResult && this.viewModel.state !== SecurityOverviewState.Failed) {
+      DsToastHost.show(this.getUIContext(), this.viewModel.totalFindings > 0
+        ? $r('app.string.security_rescan_found', this.viewModel.totalFindings)
+        : $r('app.string.security_rescan_clear'))
+    }
   }
 
   @Computed
@@ -204,7 +217,7 @@ export struct SecurityPage {
         fullWidth: true,
         loading: this.loadingGate.visible,
         onTap: () => {
-          this.scan(true)
+          this.scan(true, true)
           this.app.recordActivity()
         },
       })
@@ -233,7 +246,7 @@ export struct SecurityPage {
           onSelect: () => this.openRiskList(row.type),
         })
           .layoutWeight(1)
-      }, (row: SecurityCategoryRow) => `${row.type}`)
+      }, (row: SecurityCategoryRow) => `${row.type}:${this.viewModel.scannedAt}`)
     }
     .width('100%')
     .alignItems(VerticalAlign.Top)
@@ -313,9 +326,10 @@ export struct SecurityPage {
             }
             this.scoreCard()
             Column({ space: $r('app.float.ds_space_10') }) {
+              // key 必须带扫描版本：按 index 复用会让重新检测后的计数、严重度和可点态停在旧值。
               ForEach(this.categoryRows, (pair: SecurityCategoryRow[], index: number) => {
                 this.categoryRow(pair)
-              }, (pair: SecurityCategoryRow[], index: number) => `${index}`)
+              }, (pair: SecurityCategoryRow[], index: number) => `${index}:${this.viewModel.scannedAt}`)
             }
             .width('100%')
             .alignItems(HorizontalAlign.Start)

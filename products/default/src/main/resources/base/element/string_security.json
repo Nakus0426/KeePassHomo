@@ -29,6 +29,14 @@
       "value": "重新检测"
     },
     {
+      "name": "security_rescan_found",
+      "value": "本次检测到 %d 项风险"
+    },
+    {
+      "name": "security_rescan_clear",
+      "value": "未检测到风险项"
+    },
+    {
       "name": "security_score_unit",
       "value": "/ 100"
     },
@@ -121,6 +129,14 @@
       "value": "只显示所选类型的风险"
     },
     {
+      "name": "security_sort_severity",
+      "value": "严重度优先"
+    },
+    {
+      "name": "security_sort_menu_subtitle",
+      "value": "按严重度、最近修改或标题排序"
+    },
+    {
       "name": "security_filter_group",
       "value": "按分组筛选"
     },
@@ -171,6 +187,126 @@
     {
       "name": "security_time_years",
       "value": "%d 年前"
+    },
+    {
+      "name": "security_risk_detail_title",
+      "value": "风险详情"
+    },
+    {
+      "name": "security_risk_section",
+      "value": "风险 · %d 项"
+    },
+    {
+      "name": "security_risk_evidence",
+      "value": "证据"
+    },
+    {
+      "name": "security_risk_explanation",
+      "value": "风险解释"
+    },
+    {
+      "name": "security_risk_affected_section",
+      "value": "受影响条目 · %d"
+    },
+    {
+      "name": "security_risk_affected_note_reused",
+      "value": "密码本身不会显示；修改其中一个条目即可解除共用。"
+    },
+    {
+      "name": "security_risk_affected_note_duplicate",
+      "value": "标题、用户名和网址相同；修改其中一个条目即可解除重复。"
+    },
+    {
+      "name": "security_risk_url_label",
+      "value": "涉及网址"
+    },
+    {
+      "name": "security_risk_repair_notice_title",
+      "value": "修复提示"
+    },
+    {
+      "name": "security_risk_repair_notice_body",
+      "value": "修改后返回安全中心即可看到最新检测结果。"
+    },
+    {
+      "name": "security_risk_footer",
+      "value": "安全检测只在本地运行，不上传保险库内容。"
+    },
+    {
+      "name": "security_risk_explanation_breached",
+      "value": "密码曾出现在公开泄露数据中，攻击者可直接尝试登录或撞库。"
+    },
+    {
+      "name": "security_risk_explanation_weak",
+      "value": "密码过短或过于简单，容易被猜测或暴力破解。"
+    },
+    {
+      "name": "security_risk_explanation_reused",
+      "value": "多个条目共用同一密码，任一站点泄露会同时威胁其余条目。"
+    },
+    {
+      "name": "security_risk_explanation_old",
+      "value": "密码已超过一年未更换，暴露后的损失窗口更长。"
+    },
+    {
+      "name": "security_risk_explanation_expired",
+      "value": "条目已超过有效期，继续使用可能导致登录失败或权限失效。"
+    },
+    {
+      "name": "security_risk_explanation_duplicate",
+      "value": "标题、用户名和网址相同的条目容易混淆，可能改错对象。"
+    },
+    {
+      "name": "security_risk_explanation_http",
+      "value": "网址使用未加密的 HTTP，传输中的账号和密码可能被窃听。"
+    },
+    {
+      "name": "security_risk_explanation_totp",
+      "value": "登录条目未配置一次性验证码，密码泄露后缺少第二道验证。"
+    },
+    {
+      "name": "security_risk_action_breached",
+      "value": "更换密码"
+    },
+    {
+      "name": "security_risk_action_weak",
+      "value": "生成新密码"
+    },
+    {
+      "name": "security_risk_action_reused",
+      "value": "更换密码"
+    },
+    {
+      "name": "security_risk_action_old",
+      "value": "生成新密码"
+    },
+    {
+      "name": "security_risk_action_expired",
+      "value": "更新到期日"
+    },
+    {
+      "name": "security_risk_action_duplicate",
+      "value": "检查重复条目"
+    },
+    {
+      "name": "security_risk_action_http",
+      "value": "修改网址"
+    },
+    {
+      "name": "security_risk_action_totp",
+      "value": "添加两步验证"
+    },
+    {
+      "name": "security_resolved_title",
+      "value": "该条目已无风险"
+    },
+    {
+      "name": "security_resolved_body",
+      "value": "该条目的风险已全部修复，返回列表继续处理其他风险。"
+    },
+    {
+      "name": "security_resolved_action",
+      "value": "返回风险列表"
     }
   ]
 }

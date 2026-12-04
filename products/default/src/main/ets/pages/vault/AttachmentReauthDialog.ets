@@ -57,7 +57,9 @@ export struct AttachmentReauthDialog {
       placeholder: $r('app.string.reauth_password_placeholder'),
       type: InputType.Password,
       showPassword: this.passwordVisible,
-      trailingBuilder: this.passwordTrailing,
+      trailingBuilder: () => {
+        this.passwordTrailing()
+      },
       onChange: (value: string) => this.password = value,
       onSubmit: () => this.submit(),
     })

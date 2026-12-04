@@ -1,4 +1,4 @@
-import { LengthMetrics, promptAction } from '@kit.ArkUI'
+import { FrameCallback, LengthMetrics, promptAction } from '@kit.ArkUI'
 import { AnimationTokens, BounceAnimator, DelayedVisibility, measureVp, VaultGroup } from '@ohos/common'
 import { GeneratorContent, GeneratorContentController } from '../generator/GeneratorComponents'
 import { DsBottomActionBar } from '../../components/DsBottomActionBar'
@@ -20,6 +20,7 @@ import { Status } from '../../components/FormItem'
 import { IconToggleButton } from '../../components/IconToggleButton'
 import { AppViewModel, appViewModel } from '../../viewmodel/AppViewModel'
 import { EntryEditorViewModel, EntryFieldEditor } from '../../viewmodel/EntryEditorViewModel'
+import { EntryRepairTarget } from '../../viewmodel/EntryRepairTarget'
 import { EntrySheetMode, EntrySheetViewModel, entrySheetViewModel } from '../../viewmodel/EntrySheetViewModel'
 import {
   definitionFor,
@@ -69,7 +70,6 @@ export struct EntryEditorView {
   }
   // 草稿由 EntrySheetViewModel 持有，本组件只渲染与提交。
   @Require @Param draft: EntryEditorViewModel
-  @Local private passwordVisible: boolean = false
   // 受保护模板字段（如卡号）的明文预览，同一时刻只展开一个。
   @Local private protectedFieldVisibleKey: string = ''
   @Local private generatorSheetVisible: boolean = false
@@ -88,7 +88,6 @@ export struct EntryEditorView {
   private readonly saveGate: DelayedVisibility = new DelayedVisibility()
 
   aboutToAppear(): void {
-    this.passwordVisible = false
     this.invalidFieldId = -1
     // 已有自定义字段或标签时默认展开，避免用户找不到自己的内容。
     this.advancedExpanded = this.draft.customFields().length > 0 || this.draft.tags.length > 0
@@ -98,6 +97,10 @@ export struct EntryEditorView {
       requestExit: () => this.requestExit(),
       toggleFavorite: () => this.toggleFavorite(),
     })
+    // 等首帧布局完成后再按修复目标滚动，字段节点此时才可测。
+    if (this.sheet.repairTarget !== EntryRepairTarget.None) {
+      this.getUIContext().postFrameCallback(new RepairFocusFrameCallback(() => this.applyRepairFocus()))
+    }
   }
 
   // 草稿与敏感状态要等转场结束、节点销毁后再清：官方禁止在转场过程中更新消失节点的属性。
@@ -137,7 +140,6 @@ export struct EntryEditorView {
 
   private releaseEditor(): void {
     this.invalidFieldId = -1
-    this.passwordVisible = false
     this.protectedFieldVisibleKey = ''
     this.draft.reset()
   }
@@ -227,6 +229,40 @@ export struct EntryEditorView {
     })
   }
 
+  private hasReservedField(reserved: string): boolean {
+    return this.definition.fields.some((field: TemplateFieldDefinition) =>
+    field.reservedField === reserved)
+  }
+
+  // 修复目标只定位当前模板真实存在的字段；缺失时退回标题，避免按不存在的 id 测量。
+  private applyRepairFocus(): void {
+    const target: EntryRepairTarget = this.sheet.repairTarget
+    if (target === EntryRepairTarget.None) {
+      return
+    }
+    this.sheet.repairTarget = EntryRepairTarget.None
+    if (target === EntryRepairTarget.Password && this.hasReservedField('Password')) {
+      this.scrollToField('password')
+      this.openGeneratorSheet()
+      return
+    }
+    if (target === EntryRepairTarget.Url && this.hasReservedField('URL')) {
+      this.scrollToField('url')
+      return
+    }
+    if (target === EntryRepairTarget.Credential) {
+      if (this.hasReservedField('UserName')) {
+        this.scrollToField('username')
+        return
+      }
+      if (this.hasReservedField('URL')) {
+        this.scrollToField('url')
+        return
+      }
+    }
+    this.scrollToField('title')
+  }
+
   private openGeneratorSheet(): void {
     this.viewModel.prepareGenerator()
     this.generatorSheetVisible = true
@@ -292,7 +328,7 @@ export struct EntryEditorView {
     })
   }
 
-  // 显隐眼睛：主密码与受保护模板字段共用同一套图标与无障碍文案。
+  // 受保护模板字段的显隐眼睛；主密码字段自带同一套眼睛，状态归 EditorPasswordField。
   @LocalBuilder
   private eyeToggle(checked: boolean, onToggle: () => void) {
     IconToggleButton({
@@ -306,31 +342,14 @@ export struct EntryEditorView {
     })
   }
 
+  // 密码字段必须经 @LocalBuilder 进入 UI 树；直接在普通箭头里构造自定义组件
+  // 会被编译成类构造调用，运行时报 class constructor cannot called without 'new'。
   @LocalBuilder
-  private passwordTrailing() {
-    Row({ space: $r('app.float.ds_space_xs') }) {
-      this.eyeToggle(this.passwordVisible, () => this.passwordVisible = !this.passwordVisible)
-
-      IconToggleButton({
-        symbol: $r('app.string.symbol_generate'),
-        symbolColor: $r('app.color.ds_primary'),
-        accessibilityLabel: $r('app.string.generate_password'),
-        clickable: !this.readOnly,
-        onToggle: () => this.bounce.play(this.getUIContext(), () => this.openGeneratorSheet()),
-      })
-    }
-  }
-
-  @LocalBuilder
-  private passwordInput() {
-    DsInput({
-      text: this.draft.password,
-      placeholder: $r('app.string.password_placeholder'),
-      type: InputType.Password,
-      showPassword: this.passwordVisible,
+  private passwordField() {
+    EditorPasswordField({
+      draft: this.draft,
       readOnly: this.readOnly,
-      trailingBuilder: this.passwordTrailing,
-      onChange: (value: string) => this.draft.setPassword(value),
+      onGenerate: () => this.bounce.play(this.getUIContext(), () => this.openGeneratorSheet()),
     })
   }
 
@@ -617,7 +636,7 @@ export struct EntryEditorView {
           Column({ space: $r('app.float.ds_space_6') }) {
             DsField({
               label: definition.label,
-              contentBuilder: this.passwordInput,
+              contentBuilder: this.passwordField,
             })
               .id('field_password')
 
@@ -1060,5 +1079,67 @@ struct TemplateExpiryField {
         detents: [dsDatePickerSheetHeight(this.getUIContext())],
         onDisappear: () => this.sheetVisible = false,
       }))
+  }
+}
+
+// 下一帧回调：编辑器首帧布局完成后，按修复目标定位字段。
+class RepairFocusFrameCallback extends FrameCallback {
+  private readonly action: () => void
+
+  constructor(action: () => void) {
+    super()
+    this.action = action
+  }
+
+  onFrame(_frameTimeInNano: number): void {
+    this.action()
+  }
+}
+
+// 密码输入自带显隐状态：状态归组件所有，DsInput 与眼睛图标在同一次 build 中更新，
+// 不再依赖父级 @BuilderParam 是否重建。
+@ComponentV2
+struct EditorPasswordField {
+  @Require @Param draft: EntryEditorViewModel
+  @Param readOnly: boolean = false
+  @Event onGenerate: () => void = () => {
+  }
+  @Local private visible: boolean = false
+
+  @LocalBuilder
+  private trailing() {
+    Row({ space: $r('app.float.ds_space_xs') }) {
+      IconToggleButton({
+        symbol: $r('app.string.symbol_eye_off'),
+        symbolChecked: $r('app.string.symbol_eye'),
+        checked: this.visible,
+        symbolColor: $r('app.color.ds_text_level_secondary'),
+        accessibilityLabel: this.visible ? $r('app.string.hide') : $r('app.string.show'),
+        clickable: !this.readOnly,
+        onToggle: () => this.visible = !this.visible,
+      })
+
+      IconToggleButton({
+        symbol: $r('app.string.symbol_generate'),
+        symbolColor: $r('app.color.ds_primary'),
+        accessibilityLabel: $r('app.string.generate_password'),
+        clickable: !this.readOnly,
+        onToggle: () => this.onGenerate(),
+      })
+    }
+  }
+
+  build() {
+    DsInput({
+      text: this.draft.password,
+      placeholder: $r('app.string.password_placeholder'),
+      type: InputType.Password,
+      showPassword: this.visible,
+      readOnly: this.readOnly,
+      trailingBuilder: () => {
+        this.trailing()
+      },
+      onChange: (value: string) => this.draft.setPassword(value),
+    })
   }
 }

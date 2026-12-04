@@ -443,7 +443,9 @@ export struct UnlockPage {
         showPassword: this.passwordVisible,
         disabled: this.credentialsDisabled,
         leadingBuilder: this.passwordLeadingIcon,
-        trailingBuilder: this.passwordTrailing,
+        trailingBuilder: () => {
+          this.passwordTrailing()
+        },
         onChange: (value: string) => {
           this.password = value
           this.dismissNotice()

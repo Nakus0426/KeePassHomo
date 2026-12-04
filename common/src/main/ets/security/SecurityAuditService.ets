@@ -154,7 +154,9 @@ export class LocalSecurityAuditService implements SecurityAuditService {
         const reused: VaultEntry[] | undefined = passwordBuckets.get(password)
         if (reused !== undefined && reused.length >= 2) {
           findings.push(this.finding(AuditIssueType.ReusedPassword, entry,
-            `与另外 ${reused.length - 1} 个条目共用密码`))
+            `与另外 ${reused.length - 1} 个条目共用密码`,
+            reused.filter((item: VaultEntry) => item.uuid !== entry.uuid)
+              .map((item: VaultEntry) => item.uuid)))
         }
 
         if (entry.lastModifiedAt > 0 && now - entry.lastModifiedAt > OLD_PASSWORD_MS) {
@@ -225,13 +227,16 @@ export class LocalSecurityAuditService implements SecurityAuditService {
       groups++
       for (const entry of bucket) {
         findings.push(this.finding(AuditIssueType.DuplicateEntry, entry,
-          `与另外 ${bucket.length - 1} 个条目重复`))
+          `与另外 ${bucket.length - 1} 个条目重复`,
+          bucket.filter((item: VaultEntry) => item.uuid !== entry.uuid)
+            .map((item: VaultEntry) => item.uuid)))
       }
     })
     return groups
   }
 
-  private finding(type: AuditIssueType, entry: VaultEntry, evidence: string): AuditFinding {
+  private finding(type: AuditIssueType, entry: VaultEntry, evidence: string,
+    relatedEntryUuids: string[] = []): AuditFinding {
     return {
       id: `${type}:${entry.uuid}`,
       type: type,
@@ -239,6 +244,7 @@ export class LocalSecurityAuditService implements SecurityAuditService {
       entryUuid: entry.uuid,
       entryTitle: entry.title.length > 0 ? entry.title : '未命名条目',
       evidence: evidence,
+      relatedEntryUuids: relatedEntryUuids,
     }
   }
 
