@@ -21,6 +21,11 @@ import { DsControlSize } from '../../components/DsControlSize'
 import { DsToastHost } from '../../components/DsToast'
 
 const SETTING_LABEL_LETTER_SPACING: number = 0.2
+// 密码预览固定占两行高度（16fp × 140% 行高），避免生成结果换行时整块高度跳变。
+const PREVIEW_PASSWORD_LINE_HEIGHT: number = 22.4
+const PREVIEW_PASSWORD_BOX_HEIGHT: number = 45
+// 空态强度文案为空字符串时 Text 高度为 0，锁定强度行高度，避免提示文案切换到密码时跳变。
+const PREVIEW_STRENGTH_ROW_HEIGHT: number = 13
 
 // 设置行左侧「标签 + 可选描述」列，GeneratorStepperRow / GeneratorToggleRow 复用，避免结构重复。
 @Builder
@@ -455,24 +460,31 @@ export struct GeneratorContent {
       .justifyContent(FlexAlign.SpaceBetween)
       .alignItems(VerticalAlign.Center)
 
-      if (this.hasValue) {
-        Text(this.viewModel.value)
-          .width('100%')
-          .maxLines(2)
-          .fontSize($r('app.float.ds_font_title_md'))
-          .fontWeight(600)
-          .fontColor($r('app.color.ds_text_primary'))
-          .fontFamily(PASSWORD_FONT_FAMILY)
-          .fontFeature("\"liga\" 0")
-          .textAlign(TextAlign.Start)
-      } else {
-        Text($r('app.string.no_candidate'))
-          .width('100%')
-          .maxLines(2)
-          .fontSize($r('app.float.ds_font_title_md'))
-          .fontColor($r('app.color.ds_text_level_secondary'))
-          .textAlign(TextAlign.Start)
+      Column() {
+        if (this.hasValue) {
+          Text(this.viewModel.value)
+            .width('100%')
+            .maxLines(2)
+            .fontSize($r('app.float.ds_font_title_md'))
+            .fontWeight(600)
+            .fontColor($r('app.color.ds_text_primary'))
+            .fontFamily(PASSWORD_FONT_FAMILY)
+            .fontFeature("\"liga\" 0")
+            .lineHeight(PREVIEW_PASSWORD_LINE_HEIGHT)
+            .textAlign(TextAlign.Start)
+        } else {
+          Text($r('app.string.no_candidate'))
+            .width('100%')
+            .maxLines(2)
+            .fontSize($r('app.float.ds_font_title_md'))
+            .fontColor($r('app.color.ds_text_level_secondary'))
+            .lineHeight(PREVIEW_PASSWORD_LINE_HEIGHT)
+            .textAlign(TextAlign.Start)
+        }
       }
+      .width('100%')
+      .height(PREVIEW_PASSWORD_BOX_HEIGHT)
+      .alignItems(HorizontalAlign.Start)
 
       Row({ space: $r('app.float.ds_space_md') }) {
         Row() {
@@ -484,8 +496,10 @@ export struct GeneratorContent {
           .fontSize($r('app.float.ds_font_label_sm'))
           .fontWeight(600)
           .fontColor(this.strengthColor)
+          .lineHeight(PREVIEW_STRENGTH_ROW_HEIGHT)
       }
       .width('100%')
+      .height(PREVIEW_STRENGTH_ROW_HEIGHT)
       .alignItems(VerticalAlign.Center)
     }
     .width('100%')
