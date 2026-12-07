@@ -22,7 +22,8 @@ import { DsToastHost } from '../../components/DsToast'
 import { PASSWORD_FONT_FAMILY } from '../../constants/FontConstants'
 
 const PREVIEW_REVEAL_SECONDS: number = 30
-const PROTECTION_TICK_MS: number = AnimationTokens.DURATION_FEEDBACK
+// 保护倒计时的刷新节拍；这是计时器周期而非动效时长，独立于时长分级。
+const PROTECTION_TICK_MS: number = 300
 const MAX_TEXT_LINES: number = 2147483647
 
 @ObservedV2
@@ -153,7 +154,7 @@ struct EntryPreviewFieldCard {
   }
 
   private toggleExpanded(): void {
-    this.getUIContext().animateTo(AnimationTokens.FEEDBACK_ANIMATION, () => this.onExpand())
+    this.getUIContext().animateTo(AnimationTokens.LOCAL_ANIMATION, () => this.onExpand())
   }
 
   @Computed

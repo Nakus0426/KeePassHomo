@@ -1,4 +1,4 @@
-import { AnimationTokens } from '@ohos/common'
+import { AnimationTokens, PressFeedback } from '@ohos/common'
 import { HdsNavDestination } from '@kit.UIDesignKit'
 import { DsButton, DsButtonVariant } from '../../components/DsButton'
 import { DsControlSize } from '../../components/DsControlSize'
@@ -327,7 +327,7 @@ struct RiskEntrySummary {
   @Event onTap: () => void = () => {
   }
   @Local private hovered: boolean = false
-  @Local private pressed: boolean = false
+  private readonly press: PressFeedback = new PressFeedback()
 
   build() {
     Row({ space: $r('app.float.ds_space_md') }) {
@@ -377,22 +377,14 @@ struct RiskEntrySummary {
       right: $r('app.float.ds_gutter'),
     })
     // 静止态必须是实色画布：透明到实色插值会经过灰色，按压时闪两下。
-    .backgroundColor(this.pressed
+    .backgroundColor(this.press.pressed
       ? $r('app.color.ds_surface_highest')
       : (this.hovered ? $r('app.color.ds_surface_hover') : $r('app.color.ds_surface_canvas')))
-    .animation(AnimationTokens.FEEDBACK_ANIMATION)
+    .animation(AnimationTokens.pressAnimation(this.press.pressed))
     .onHover((isHover: boolean) => {
       this.hovered = isHover
     })
-    .onTouch((event: TouchEvent) => {
-      if (event.type === TouchType.Down) {
-        this.pressed = true
-        return
-      }
-      if (event.type === TouchType.Up || event.type === TouchType.Cancel) {
-        this.pressed = false
-      }
-    })
+    .onTouch((event: TouchEvent) => this.press.handle(event))
     .onClick(() => this.onTap())
   }
 }
@@ -406,7 +398,7 @@ struct RiskAffectedRow {
   @Event onTap: () => void = () => {
   }
   @Local private hovered: boolean = false
-  @Local private pressed: boolean = false
+  private readonly press: PressFeedback = new PressFeedback()
 
   build() {
     Row({ space: $r('app.float.ds_space_md') }) {
@@ -449,22 +441,14 @@ struct RiskAffectedRow {
       right: $r('app.float.ds_gutter'),
     })
     // 同摘要行：静止态用画布色，避免透明到实色的灰色过渡。
-    .backgroundColor(this.pressed
+    .backgroundColor(this.press.pressed
       ? $r('app.color.ds_surface_highest')
       : (this.hovered ? $r('app.color.ds_surface_hover') : $r('app.color.ds_surface_canvas')))
-    .animation(AnimationTokens.FEEDBACK_ANIMATION)
+    .animation(AnimationTokens.pressAnimation(this.press.pressed))
     .onHover((isHover: boolean) => {
       this.hovered = isHover
     })
-    .onTouch((event: TouchEvent) => {
-      if (event.type === TouchType.Down) {
-        this.pressed = true
-        return
-      }
-      if (event.type === TouchType.Up || event.type === TouchType.Cancel) {
-        this.pressed = false
-      }
-    })
+    .onTouch((event: TouchEvent) => this.press.handle(event))
     .onClick(() => this.onTap())
   }
 }

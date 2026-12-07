@@ -11,7 +11,7 @@ export class DelayedVisibility {
   private readonly minVisibleMs: number
 
   constructor(delayMs: number = AnimationTokens.DURATION_LOADING_DELAY,
-    minVisibleMs: number = AnimationTokens.DURATION_FEEDBACK) {
+    minVisibleMs: number = AnimationTokens.DURATION_MIN_VISIBLE) {
     this.delayMs = delayMs
     this.minVisibleMs = minVisibleMs
   }

@@ -1,4 +1,4 @@
-import { AnimationTokens, measureVp } from '@ohos/common'
+import { AnimationTokens, measureVp, PressFeedback } from '@ohos/common'
 import { ResUtil } from '@pura/harmony-utils'
 import { DsControlSize } from './DsControlSize'
 import { DsColorLadder } from './DsColorLadder'
@@ -26,7 +26,7 @@ export struct DsSwitch {
   }
 
   @Local private hovered: boolean = false
-  @Local private pressed: boolean = false
+  private readonly press: PressFeedback = new PressFeedback()
   // 尺寸集中一次赋值，避免 measure 连续写多个 @Local 触发多次刷新。
   @Local private metrics: SwitchMetrics = EMPTY_METRICS
 
@@ -43,7 +43,7 @@ export struct DsSwitch {
   onDisabledChanged(): void {
     if (this.disabled) {
       this.hovered = false
-      this.pressed = false
+      this.press.pressed = false
     }
   }
 
@@ -90,12 +90,12 @@ export struct DsSwitch {
       return this.checked ? $r('app.color.ds_outline_variant') : $r('app.color.ds_surface_highest')
     }
     if (this.checked) {
-      if (this.pressed) {
+      if (this.press.pressed) {
         return $r('app.color.ds_primary_press')
       }
       return this.hovered ? $r('app.color.ds_primary_hover') : $r('app.color.ds_primary')
     }
-    return this.hovered || this.pressed ? $r('app.color.ds_outline_variant') : $r('app.color.ds_surface_highest')
+    return this.hovered || this.press.pressed ? $r('app.color.ds_outline_variant') : $r('app.color.ds_surface_highest')
   }
 
   @Computed
@@ -108,18 +108,18 @@ export struct DsSwitch {
 
   @Computed
   get ringColor(): ResourceColor {
-    return this.pressed ? DsColorLadder.RING_MUTED : DsColorLadder.RING_SUBTLE
+    return this.press.pressed ? DsColorLadder.RING_MUTED : DsColorLadder.RING_SUBTLE
   }
 
   @Computed
   get ringActive(): boolean {
-    return this.hovered || this.pressed
+    return this.hovered || this.press.pressed
   }
 
   // 按下时旋钮横向拉伸 4，高度不变。
   @Computed
   get knobWidth(): number {
-    return this.pressed && !this.disabled ? this.metrics.knobSize + this.metrics.pressExtra : this.metrics.knobSize
+    return this.press.pressed && !this.disabled ? this.metrics.knobSize + this.metrics.pressExtra : this.metrics.knobSize
   }
 
   @Computed
@@ -142,7 +142,7 @@ export struct DsSwitch {
         .borderRadius($r('app.float.ds_radius_none'))
         .position({ x: this.metrics.ringWidth, y: this.metrics.ringWidth })
         .hitTestBehavior(HitTestMode.None)
-        .animation(AnimationTokens.FEEDBACK_ANIMATION)
+        .animation(AnimationTokens.COLOR_ANIMATION)
 
       Column()
         .width(this.knobWidth)
@@ -155,12 +155,12 @@ export struct DsSwitch {
         })
         .translate({ x: this.knobSlide })
         .hitTestBehavior(HitTestMode.None)
-        .animation(AnimationTokens.FEEDBACK_ANIMATION)
+        .animation(AnimationTokens.SMALL_ANIMATION)
     }
     .width(this.metrics.trackWidth + this.metrics.ringWidth * 2)
     .height(this.metrics.trackHeight + this.metrics.ringWidth * 2)
     .backgroundColor(this.ringActive ? this.ringColor : Color.Transparent)
-    .animation(AnimationTokens.FEEDBACK_ANIMATION)
+    .animation(AnimationTokens.pressAnimation(this.press.pressed))
     .accessibilityText(this.effectiveAccessibilityLabel)
     .enabled(!this.disabled)
     .onHover((isHover: boolean) => {
@@ -169,18 +169,7 @@ export struct DsSwitch {
       }
       this.hovered = isHover
     })
-    .onTouch((event: TouchEvent) => {
-      if (this.disabled) {
-        return
-      }
-      if (event.type === TouchType.Down) {
-        this.pressed = true
-        return
-      }
-      if (event.type === TouchType.Up || event.type === TouchType.Cancel) {
-        this.pressed = false
-      }
-    })
+    .onTouch((event: TouchEvent) => this.press.handle(event, !this.disabled))
     .onClick(() => this.onChange(!this.checked))
   }
 }

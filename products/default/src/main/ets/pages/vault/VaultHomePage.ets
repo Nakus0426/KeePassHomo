@@ -91,7 +91,7 @@ export struct VaultHomePage {
   private pickedTemplate: ItemTemplate | undefined = undefined
   private pickedGroupUuid: string = ''
   private readonly stateSwitchTransition: TransitionEffect = TransitionEffect.OPACITY
-    .animation(AnimationTokens.FEEDBACK_ANIMATION)
+    .animation(AnimationTokens.LOCAL_ANIMATION)
 
   aboutToAppear(): void {
     this.home.showChrome()
@@ -150,7 +150,7 @@ export struct VaultHomePage {
     }
     // 搜索逐字符刷新：只做整体淡入淡出，不播逐行离场收缩，避免连续输入时反复打断列表布局。
     if (this.home.snapshotCause === HomeSnapshotCause.Search) {
-      this.getUIContext().animateTo(AnimationTokens.FEEDBACK_ANIMATION, () => {
+      this.getUIContext().animateTo(AnimationTokens.LOCAL_ANIMATION, () => {
         this.list.refresh()
       })
       return
@@ -160,7 +160,7 @@ export struct VaultHomePage {
       this.animateRemoval(leaving)
       return
     }
-    this.getUIContext().animateTo(AnimationTokens.FEEDBACK_ANIMATION, () => {
+    this.getUIContext().animateTo(AnimationTokens.LOCAL_ANIMATION, () => {
       this.list.refresh()
     })
     if (revealEntryUuid.length > 0) {
@@ -170,7 +170,7 @@ export struct VaultHomePage {
     this.restoreScroll()
   }
 
-  // 筛选切换：截取旧内容做离场层，新内容在下方反向进入，两层同程 300ms 交叉横移。
+  // 筛选切换：截取旧内容做离场层，新内容在下方反向进入，两层同程交叉横移。
   // 虚拟列表重建发生在离场层背后，交接时不会露出空白；截图不可用时退回单层过渡。
   private switchFilterContent(swap: () => void): void {
     const token: number = ++this.filterSwitchToken
@@ -218,30 +218,26 @@ export struct VaultHomePage {
     const forward: boolean = transition === FilterTransition.Forward
     const offset: number = directional ? this.contentWidthVp * LEVEL_TRANSITION_OFFSET_RATIO : 0
     if (snapshot === undefined) {
-      uiContext.animateTo({
-        duration: AnimationTokens.DURATION_FAST,
-        curve: AnimationTokens.EASE_EXIT,
-        onFinish: () => {
+      uiContext.animateTo(AnimationTokens.withFinish(AnimationTokens.EXIT_ANIMATION, () => {
+        if (token !== this.filterSwitchToken) {
+          return
+        }
+        swap()
+        // 新层起点必须同步落到渲染树，否则入场动画会从退场终点反向进入。
+        UIUtils.applySync(() => {
+          this.contentOffsetX = forward ? offset : -offset
+          this.contentOpacity = 0
+        })
+        uiContext.postFrameCallback(new HomeScrollFrameCallback(() => {
           if (token !== this.filterSwitchToken) {
             return
           }
-          swap()
-          // 新层起点必须同步落到渲染树，否则入场动画会从退场终点反向进入。
-          UIUtils.applySync(() => {
-            this.contentOffsetX = forward ? offset : -offset
-            this.contentOpacity = 0
+          uiContext.animateTo(AnimationTokens.LAYER_ANIMATION, () => {
+            this.contentOffsetX = 0
+            this.contentOpacity = 1
           })
-          uiContext.postFrameCallback(new HomeScrollFrameCallback(() => {
-            if (token !== this.filterSwitchToken) {
-              return
-            }
-            uiContext.animateTo(AnimationTokens.FEEDBACK_ANIMATION, () => {
-              this.contentOffsetX = 0
-              this.contentOpacity = 1
-            })
-          }))
-        },
-      }, () => {
+        }))
+      }), () => {
         this.contentOffsetX = forward ? -offset : offset
         this.contentOpacity = 0
       })
@@ -255,11 +251,8 @@ export struct VaultHomePage {
       this.contentOpacity = directional ? 0 : 1
     })
     swap()
-    uiContext.animateTo({
-      duration: AnimationTokens.DURATION_FEEDBACK,
-      curve: AnimationTokens.EASE_STATE,
-      onFinish: () => this.releaseSnapshot(snapshot),
-    }, () => {
+    uiContext.animateTo(AnimationTokens.withFinish(AnimationTokens.CONTENT_ANIMATION,
+      () => this.releaseSnapshot(snapshot)), () => {
       this.outgoingOffsetX = directional ? (forward ? -offset : offset) : 0
       this.outgoingOpacity = 0
       this.contentOffsetX = 0
@@ -334,18 +327,14 @@ export struct VaultHomePage {
     // 只有视口内的离场行需要真的收缩，其余行由占位分支挡住，避免整表写行状态。
     const collapsing: EntryListItem[] = visible.filter((item: EntryListItem) =>
     this.removalLeavingKeys.has(item.key))
-    this.getUIContext().animateTo({
-      duration: AnimationTokens.STATE_TRANSITION_DURATION,
-      curve: AnimationTokens.EASE_EXIT,
-      onFinish: () => {
-        if (token !== this.removalToken) {
-          return
-        }
-        this.list.refresh()
-        this.removalLeavingKeys.clear()
-        this.removalVisibleKeys.clear()
-      },
-    }, () => {
+    this.getUIContext().animateTo(AnimationTokens.withFinish(AnimationTokens.EXIT_ANIMATION, () => {
+      if (token !== this.removalToken) {
+        return
+      }
+      this.list.refresh()
+      this.removalLeavingKeys.clear()
+      this.removalVisibleKeys.clear()
+    }), () => {
       for (const item of collapsing) {
         const model: EntryRowModel | EntryGroupHeaderModel = item.row ?? item.header!
         model.leaving = true

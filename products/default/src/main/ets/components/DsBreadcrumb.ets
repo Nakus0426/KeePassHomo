@@ -181,16 +181,10 @@ export struct DsBreadcrumb {
   private readonly itemTransition: TransitionEffect = TransitionEffect.asymmetric(
     TransitionEffect.OPACITY
       .combine(TransitionEffect.translate({ x: -ITEM_MOTION_OFFSET }))
-      .animation({
-        duration: AnimationTokens.STATE_TRANSITION_DURATION,
-        curve: AnimationTokens.STATE_TRANSITION_CURVE,
-      }),
+      .animation(AnimationTokens.LIST_ANIMATION),
     TransitionEffect.OPACITY
       .combine(TransitionEffect.translate({ x: -ITEM_MOTION_OFFSET }))
-      .animation({
-        duration: AnimationTokens.STATE_TRANSITION_DURATION,
-        curve: AnimationTokens.STATE_TRANSITION_CURVE,
-      }),
+      .animation(AnimationTokens.LIST_ANIMATION),
   )
 
   aboutToAppear(): void {
@@ -199,10 +193,7 @@ export struct DsBreadcrumb {
 
   @Monitor('items')
   onItemsChanged(): void {
-    this.getUIContext().animateTo({
-      duration: AnimationTokens.STATE_TRANSITION_DURATION,
-      curve: AnimationTokens.STATE_TRANSITION_CURVE,
-    }, () => {
+    this.getUIContext().animateTo(AnimationTokens.LIST_ANIMATION, () => {
       this.rendered = this.items.slice()
     })
   }

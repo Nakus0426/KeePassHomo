@@ -48,15 +48,9 @@ function levelOf(score: number): SecurityLevel {
 // 失败提示在内容流中就地出现/消失：轻微位移 + 淡入淡出，与 WebDAV 状态条同一过渡。
 const NOTICE_TRANSITION: TransitionEffect = TransitionEffect.asymmetric(
   TransitionEffect.OPACITY.combine(TransitionEffect.translate({ y: AnimationTokens.BANNER_ENTER_OFFSET }))
-    .animation({
-      duration: AnimationTokens.STATE_TRANSITION_DURATION,
-      curve: AnimationTokens.STATE_TRANSITION_CURVE,
-    }),
+    .animation(AnimationTokens.LOCAL_ANIMATION),
   TransitionEffect.OPACITY.combine(TransitionEffect.translate({ y: AnimationTokens.BANNER_EXIT_OFFSET }))
-    .animation({
-      duration: AnimationTokens.STATE_TRANSITION_DURATION,
-      curve: AnimationTokens.STATE_TRANSITION_CURVE,
-    }),
+    .animation(AnimationTokens.EXIT_ANIMATION),
 )
 
 @ComponentV2
@@ -94,7 +88,7 @@ export struct SecurityPage {
       }
     }
     if (animated) {
-      this.getUIContext().animateTo(AnimationTokens.FEEDBACK_ANIMATION, refresh)
+      this.getUIContext().animateTo(AnimationTokens.LOCAL_ANIMATION, refresh)
     } else {
       refresh()
     }
@@ -198,7 +192,7 @@ export struct SecurityPage {
             .backgroundColor(index < this.filledSegments
               ? $r('app.color.ds_primary') : $r('app.color.ds_surface_highest'))
             // 分数变化时逐段淡变，不硬切，增减方向靠变化段的位置体现。
-            .animation(AnimationTokens.FEEDBACK_ANIMATION)
+            .animation(AnimationTokens.COLOR_ANIMATION)
         }, (index: number) => index.toString())
       }
       .width('100%')

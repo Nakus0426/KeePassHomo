@@ -72,7 +72,7 @@ export struct DsCheckbox {
 
   build() {
     Stack({ alignContent: Alignment.Center }) {
-      // 外描边不占布局；透明度承载 300ms 出现 / 消失。
+      // 外描边不占布局；透明度承载 100ms 出现 / 消失。
       Column()
         .width(this.controlSize)
         .height(this.controlSize)
@@ -82,14 +82,14 @@ export struct DsCheckbox {
           radius: $r('app.float.ds_radius_none'),
         })
         .opacity(this.active ? 1 : 0)
-        .animation(AnimationTokens.FEEDBACK_ANIMATION)
+        .animation(AnimationTokens.COLOR_ANIMATION)
 
       Column()
         .width(this.controlSize)
         .height(this.controlSize)
         .backgroundColor(this.boxColor)
         .borderRadius($r('app.float.ds_radius_none'))
-        .animation(AnimationTokens.FEEDBACK_ANIMATION)
+        .animation(AnimationTokens.COLOR_ANIMATION)
 
       SymbolGlyph($r('app.string.symbol_check'))
         .fontSize(this.markSize)
@@ -97,12 +97,12 @@ export struct DsCheckbox {
         .foregroundColor(this.markColor)
         .opacity(this.checked ? 1 : 0)
         .scale({ x: this.checked ? 1 : 0.6, y: this.checked ? 1 : 0.6 })
-        .animation(AnimationTokens.FEEDBACK_ANIMATION)
+        .animation(AnimationTokens.SMALL_ANIMATION)
     }
     .width(this.controlSize)
     .height(this.controlSize)
     .scale({ x: this.pressScale, y: this.pressScale })
     .hitTestBehavior(HitTestMode.None)
-    .animation(AnimationTokens.FEEDBACK_ANIMATION)
+    .animation(AnimationTokens.pressAnimation(this.pressed))
   }
 }

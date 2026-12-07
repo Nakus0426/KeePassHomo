@@ -130,7 +130,7 @@ export struct DsTabs {
       this.indicatorX = target
       return
     }
-    this.getUIContext().animateTo(AnimationTokens.FEEDBACK_ANIMATION, () => {
+    this.getUIContext().animateTo(AnimationTokens.SMALL_ANIMATION, () => {
       this.indicatorX = target
     })
   }
@@ -188,7 +188,7 @@ export struct DsTabs {
                 .letterSpacing(LABEL_LETTER_SPACING)
                 .fontColor(this.labelColor(index))
                 .maxLines(1)
-                .animation(AnimationTokens.FEEDBACK_ANIMATION)
+                .animation(AnimationTokens.COLOR_ANIMATION)
             }
           }
           .layoutWeight(1)

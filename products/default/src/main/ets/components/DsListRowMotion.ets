@@ -6,15 +6,11 @@ import { LIST_ROW_FADE_IN } from './ListRowEnterTransition'
 // 会话已关闭（切条目 / 收起面板）时不再写回，避免落在已释放的草稿上。
 export function playRowLeave(uiContext: UIContext, active: boolean, markLeaving: () => void,
   commit: () => void): void {
-  uiContext.animateTo({
-    duration: AnimationTokens.STATE_TRANSITION_DURATION,
-    curve: AnimationTokens.EASE_EXIT,
-    onFinish: () => {
-      if (active) {
-        commit()
-      }
-    },
-  }, markLeaving)
+  uiContext.animateTo(AnimationTokens.withFinish(AnimationTokens.EXIT_ANIMATION, () => {
+    if (active) {
+      commit()
+    }
+  }), markLeaving)
 }
 
 // 全项目列表行统一动效：进场淡入（可选自下方轻推），离场收高 + 后倾倒塌。
@@ -24,10 +20,6 @@ const ROW_EXIT_SCALE: number = 0.92
 // 绕水平轴（x）向后倒：绕 z 轴是在屏幕平面内歪，看着像向左扭曲。
 const ROW_EXIT_ROTATE: number = 12
 const ROW_EXIT_PERSPECTIVE: number = 800
-const ROW_EXIT_ANIMATION: AnimateParam = {
-  duration: AnimationTokens.STATE_TRANSITION_DURATION,
-  curve: AnimationTokens.EASE_EXIT,
-}
 
 @ComponentV2
 export struct DsListRowMotion {
@@ -62,6 +54,6 @@ export struct DsListRowMotion {
       perspective: ROW_EXIT_PERSPECTIVE,
     })
     .clip(this.leaving)
-    .animation(ROW_EXIT_ANIMATION)
+    .animation(AnimationTokens.EXIT_ANIMATION)
   }
 }

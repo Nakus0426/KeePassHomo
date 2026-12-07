@@ -1,7 +1,7 @@
 import { BusinessError } from '@kit.BasicServicesKit'
-import { LengthMetrics, promptAction, UIContext, UIUtils } from '@kit.ArkUI'
+import { LengthMetrics, promptAction, UIContext } from '@kit.ArkUI'
 import { HdsNavDestination } from '@kit.UIDesignKit'
-import { AnimationTokens, VaultGroup } from '@ohos/common'
+import { AnimationTokens, LayerSwitch, VaultGroup } from '@ohos/common'
 import { LogUtil, ResUtil } from '@pura/harmony-utils'
 import { DsPageHeader, DsPageHeaderAction } from '../../components/DsPageHeader'
 import { dsNavPageTitleBarOptions } from '../../components/DsPageTitleBar'
@@ -46,11 +46,9 @@ export struct GroupManagerPage {
   @Local private renameGroupUuid: string = ''
   // 出场动画中的分组 uuid：行高先收 0，动画结束才落盘，避免列表跳动。
   @Local private removingGroupUuid: string = ''
-  // 层级切换动画状态：横移量与透明度由 switchLevel 两段式驱动，宽度经 onAreaChange 实测。
-  @Local private levelOffsetX: number = 0
-  @Local private levelOpacity: number = 1
+  // 层级切换动画状态：横移量与透明度由 LayerSwitch 两段式驱动，宽度经 onAreaChange 实测。
+  private readonly layer: LayerSwitch = new LayerSwitch()
   @Local private levelWidthVp: number = 0
-  @Local private levelSwitching: boolean = false
   // 行版本号：换词后自增让 ForEach 重建行，重排才有转场可播。
   @Local private rowVersion: number = 0
   // 解锁后从导航栈恢复本页：分屏外移已露出首页，本页淡入接上，避免整页瞬切。
@@ -62,17 +60,14 @@ export struct GroupManagerPage {
   private readonly dialogController: promptAction.DialogController = new promptAction.DialogController()
   // 纯淡入淡出：面包屑搜索态淡出、列表与空态互换共用；缩放交给行自身。
   private readonly fadeTransition: TransitionEffect = TransitionEffect.OPACITY
-    .animation({
-      duration: AnimationTokens.STATE_TRANSITION_DURATION,
-      curve: AnimationTokens.STATE_TRANSITION_CURVE,
-    })
+    .animation(AnimationTokens.COLOR_ANIMATION)
 
   aboutToAppear(): void {
     if (!appRouter.consumeRestoreFade(ROUTE_GROUP_MANAGER)) {
       return
     }
     this.restoreOpacity = 0
-    this.getUIContext().animateTo(AnimationTokens.FEEDBACK_ANIMATION, () => {
+    this.getUIContext().animateTo(AnimationTokens.COLOR_ANIMATION, () => {
       this.restoreOpacity = 1
     })
   }
@@ -215,34 +210,7 @@ export struct GroupManagerPage {
 
   // 层级切换：前进时旧层左移淡出、新层自右侧进入，后退反向；与生成器页签切换同参。
   private switchLevel(forward: boolean, update: () => void): void {
-    if (this.levelSwitching) {
-      return
-    }
-    this.levelSwitching = true
-    const uiContext: UIContext = this.getUIContext()
-    const offset: number = this.levelSlideOffset
-    const exitParam: AnimateParam = {
-      duration: AnimationTokens.STATE_TRANSITION_DURATION,
-      curve: AnimationTokens.STATE_TRANSITION_CURVE,
-    }
-    exitParam.onFinish = () => {
-      update()
-      // 入场起点必须同步落到渲染树，否则入场动画起点仍是退场终点，新层会反向进入。
-      UIUtils.applySync(() => this.levelOffsetX = forward ? offset : -offset)
-      const enterParam: AnimateParam = {
-        duration: AnimationTokens.STATE_TRANSITION_DURATION,
-        curve: AnimationTokens.STATE_TRANSITION_CURVE,
-      }
-      enterParam.onFinish = () => this.levelSwitching = false
-      uiContext.animateTo(enterParam, () => {
-        this.levelOffsetX = 0
-        this.levelOpacity = 1
-      })
-    }
-    uiContext.animateTo(exitParam, () => {
-      this.levelOpacity = 0
-      this.levelOffsetX = forward ? -offset : offset
-    })
+    this.layer.play(this.getUIContext(), forward, this.levelSlideOffset, update)
   }
 
   // 点行进层：浏览态进入该行子层；搜索态跳到命中分组的所在层并清空搜索词，便于接着看它的内容。
@@ -408,25 +376,17 @@ export struct GroupManagerPage {
   // 删除分组：先把行高收 0 再落盘；落盘后过滤浏览栈，等价于截断到最近存活层。
   private deleteGroup(group: VaultGroup): void {
     const uiContext: UIContext = this.getUIContext()
-    const exitParam: AnimateParam = {
-      duration: AnimationTokens.STATE_TRANSITION_DURATION,
-      curve: AnimationTokens.STATE_TRANSITION_CURVE,
-    }
-    exitParam.onFinish = () => {
+    const exitParam: AnimateParam = AnimationTokens.withFinish(AnimationTokens.EXIT_ANIMATION, () => {
       this.viewModel.deleteGroup(group.uuid).then((deleted: boolean) => {
         if (!deleted) {
-          const restoreParam: AnimateParam = {
-            duration: AnimationTokens.STATE_TRANSITION_DURATION,
-            curve: AnimationTokens.STATE_TRANSITION_CURVE,
-          }
-          uiContext.animateTo(restoreParam, () => this.removingGroupUuid = '')
+          uiContext.animateTo(AnimationTokens.EXIT_ANIMATION, () => this.removingGroupUuid = '')
           this.toastStatus()
           return
         }
         DsToastHost.show(uiContext, $r('app.string.group_deleted'))
         this.pathGroups = this.pathGroups.filter((item: VaultGroup) => this.groupAlive(item.uuid))
       })
-    }
+    })
     uiContext.animateTo(exitParam, () => this.removingGroupUuid = group.uuid)
   }
 
@@ -536,7 +496,7 @@ export struct GroupManagerPage {
             this.rowShift.reportRowHeight(this.getUIContext().px2vp(newArea.height as number))
           })
           // 层级切换已有整层横移淡出，逐行转场会与之叠加，故切换期间不出行转场。
-          .transition(this.levelSwitching ? TransitionEffect.IDENTITY
+          .transition(this.layer.switching ? TransitionEffect.IDENTITY
             : groupRowTransition(this.rowShift.shiftOf(group.uuid, index)))
       }, (group: VaultGroup) => `${this.rowVersion}_${group.uuid}`)
     }
@@ -549,8 +509,8 @@ export struct GroupManagerPage {
       startMargin: this.dividerStartMargin,
       endMargin: $r('app.float.ds_space_sm'),
     })
-    .translate({ x: this.levelOffsetX })
-    .opacity(this.levelOpacity)
+    .translate({ x: this.layer.offsetX })
+    .opacity(this.layer.opacity)
     .onAreaChange((_oldValue: Area, newValue: Area) => {
       this.levelWidthVp = this.getUIContext().px2vp(newValue.width as number)
     })
@@ -570,8 +530,8 @@ export struct GroupManagerPage {
     .layoutWeight(1)
     .justifyContent(FlexAlign.Center)
     .alignItems(HorizontalAlign.Center)
-    .translate({ x: this.levelOffsetX })
-    .opacity(this.levelOpacity)
+    .translate({ x: this.layer.offsetX })
+    .opacity(this.layer.opacity)
     .onAreaChange((_oldValue: Area, newValue: Area) => {
       this.levelWidthVp = this.getUIContext().px2vp(newValue.width as number)
     })

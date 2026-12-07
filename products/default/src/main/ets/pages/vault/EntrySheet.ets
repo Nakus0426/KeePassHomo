@@ -198,10 +198,10 @@ export struct EntrySheet {
     const version: number = ++this.transitionVersion
     this.chrome.switching = true
     // 动画被后续动画打断时 onFinish 不再回调，定时器保证交互一定恢复。
-    setTimeout(() => this.finishSwitch(version), AnimationTokens.STATE_TRANSITION_DURATION + 16)
+    setTimeout(() => this.finishSwitch(version), AnimationTokens.DURATION_COMPLEX + 16)
     this.getUIContext().animateTo({
-      duration: AnimationTokens.STATE_TRANSITION_DURATION,
-      curve: AnimationTokens.STATE_TRANSITION_CURVE,
+      duration: AnimationTokens.DURATION_COMPLEX,
+      curve: AnimationTokens.EASE_STATE,
       onFinish: () => this.finishSwitch(version),
     }, change)
   }
@@ -435,7 +435,7 @@ export struct EntrySheet {
       label: this.editing ? $r('app.string.save') : $r('app.string.edit'),
       fullWidth: true,
       loading: this.editing && this.chrome.editor?.saveGate.visible === true,
-      // 转场中不改禁用态：禁用色会被 300ms 反馈动画拉成一段可见的灰。
+      // 转场中不改禁用态：禁用色会被 100ms 反馈动画拉成一段可见的灰。
       disabled: this.viewModel.busy,
       onTap: () => {
         if (this.chrome.switching) {

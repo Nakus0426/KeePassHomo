@@ -176,7 +176,7 @@ export struct WelcomePage {
     .padding($r('app.float.ds_space_16'))
     .justifyContent(FlexAlign.SpaceBetween)
     .backgroundColor(this.actionBackground(index, filled))
-    .animation(AnimationTokens.FEEDBACK_ANIMATION)
+    .animation(AnimationTokens.pressAnimation(this.pressedAction === index))
     .onHover((isHover: boolean) => this.updateActionHover(index, isHover))
     .onTouch((event: TouchEvent) => this.updateActionPress(index, event))
     .onClick(action)

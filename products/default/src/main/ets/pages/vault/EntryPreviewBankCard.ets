@@ -18,10 +18,6 @@ const CARD_LOGO_RIGHT_RATIO: number = 0.055
 const CARD_EMBOSS_OFFSET_RATIO: number = 0.0035
 // 极端长卡号（如 19 位）仍在单行内自适应缩字号，不换行。
 const CARD_NUMBER_MIN_FONT_SCALE: number = 0.7
-// 显隐交叉淡化的时长；两态各占一层，只互换透明度。
-const CARD_NUMBER_FADE_DURATION: number = 200
-// 按下瞬间的压入时长；抬起回正复用 STATE_TRANSITION_DURATION。
-const CARD_PRESS_DURATION: number = 120
 
 // 3D 按压倾斜：轴取手指相对卡心方向的垂直轴，倾角随偏离卡心距离线性增大。
 const CARD_TILT_MAX_ANGLE: number = 10
@@ -254,10 +250,7 @@ export struct EntryPreviewBankCard {
     }
     switch (event.type) {
       case TouchType.Down:
-        this.getUIContext().animateTo({
-          duration: CARD_PRESS_DURATION,
-          curve: AnimationTokens.STATE_TRANSITION_CURVE,
-        }, () => {
+        this.getUIContext().animateTo(AnimationTokens.PRESS_IN_ANIMATION, () => {
           this.cardPressed = true
           this.trackCardPress(touch.x, touch.y)
         })
@@ -271,10 +264,7 @@ export struct EntryPreviewBankCard {
   }
 
   private releaseCard(): void {
-    this.getUIContext().animateTo({
-      duration: AnimationTokens.STATE_TRANSITION_DURATION,
-      curve: AnimationTokens.STATE_TRANSITION_CURVE,
-    }, () => {
+    this.getUIContext().animateTo(AnimationTokens.PRESS_RELEASE_ANIMATION, () => {
       this.cardPressed = false
       this.cardTiltNx = 0
       this.cardTiltNy = 0
@@ -344,10 +334,7 @@ export struct EntryPreviewBankCard {
           }
           .opacity(this.numberRevealed ? 0 : 1)
           .accessibilityLevel(this.numberRevealed ? 'no-hide-descendants' : 'auto')
-          .animation({
-            duration: CARD_NUMBER_FADE_DURATION,
-            curve: AnimationTokens.STATE_TRANSITION_CURVE,
-          })
+          .animation(AnimationTokens.CONTENT_ANIMATION)
 
           Stack({ alignContent: Alignment.BottomStart }) {
             Text(this.numberDigits)
@@ -361,10 +348,7 @@ export struct EntryPreviewBankCard {
           }
           .opacity(this.numberRevealed ? 1 : 0)
           .accessibilityLevel(this.numberRevealed ? 'auto' : 'no-hide-descendants')
-          .animation({
-            duration: CARD_NUMBER_FADE_DURATION,
-            curve: AnimationTokens.STATE_TRANSITION_CURVE,
-          })
+          .animation(AnimationTokens.CONTENT_ANIMATION)
         }
       }
       .width('100%')

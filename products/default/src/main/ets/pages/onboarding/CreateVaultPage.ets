@@ -41,10 +41,7 @@ const KEY_ONLY_INDEX: number = AUTH_MODE_SEQUENCE.indexOf(VaultAuthMode.KeyOnly)
 
 // 未绑定与已绑定是就地换内容：不做位移与缩放，暗示方向或进出场都会失真。
 const KEY_FILE_STATE_TRANSITION: TransitionEffect = TransitionEffect.OPACITY
-  .animation({
-    duration: AnimationTokens.STATE_TRANSITION_DURATION,
-    curve: AnimationTokens.STATE_TRANSITION_CURVE,
-  })
+  .animation(AnimationTokens.COLOR_ANIMATION)
 
 @ComponentV2
 export struct CreateVaultPage {

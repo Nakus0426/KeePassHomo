@@ -124,7 +124,7 @@ struct VaultHeaderBar {
 
 // 标题行与批量选择头同高：切换时交叉淡入，避免整行闪现。
 // 只挂载当前模式那一行：常驻叠放会让不可见层在几何上盖住可见层的按钮。
-const HEADER_FADE: TransitionEffect = TransitionEffect.OPACITY.animation(AnimationTokens.FEEDBACK_ANIMATION)
+const HEADER_FADE: TransitionEffect = TransitionEffect.OPACITY.animation(AnimationTokens.LOCAL_ANIMATION)
 
 @ComponentV2
 struct VaultHeaderStack {
@@ -200,7 +200,7 @@ struct VaultFilter {
       tags: this.tagOptions,
       initialTags: this.home.selectedTags,
       onApply: (tags: string[]) => {
-        this.getUIContext().animateTo(AnimationTokens.FEEDBACK_ANIMATION, () => this.home.setSelectedTags(tags))
+        this.getUIContext().animateTo(AnimationTokens.LIST_ANIMATION, () => this.home.setSelectedTags(tags))
         this.tagSheetVisible = false
       },
       onClose: () => this.tagSheetVisible = false,
@@ -404,7 +404,7 @@ struct VaultFilter {
     })
     // 批量态筛选区高度由标题栏收到 0，内容同步淡出，避免高度收起时文字被硬裁。
     .opacity(this.home.batchMode ? 0 : 1)
-    .animation(AnimationTokens.FEEDBACK_ANIMATION)
+    .animation(AnimationTokens.LOCAL_ANIMATION)
     .onAreaChange((_oldValue: Area, newValue: Area) => {
       // Area 宽高本身以 vp 计，不要再做 px→vp 换算。
       this.filterWidthVp = Number(newValue.width)
@@ -489,7 +489,7 @@ function vaultBottomRowBuilder() {
 
 // 批量态切换必须走显式动画：HDS 标题栏安全区高度只有显式动画才会跟着过渡。
 export function animateBatchTransition(uiContext: UIContext, action: () => void): void {
-  uiContext.animateTo(AnimationTokens.FEEDBACK_ANIMATION, action)
+  uiContext.animateTo(AnimationTokens.LOCAL_ANIMATION, action)
 }
 
 export const vaultTabChrome: ModuleTabChrome = {

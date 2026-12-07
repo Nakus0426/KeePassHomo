@@ -73,7 +73,7 @@ export struct DsBottomTabBar {
       this.thumbX = target
       return
     }
-    this.getUIContext().animateTo(AnimationTokens.FEEDBACK_ANIMATION, () => {
+    this.getUIContext().animateTo(AnimationTokens.SMALL_ANIMATION, () => {
       this.thumbX = target
     })
   }

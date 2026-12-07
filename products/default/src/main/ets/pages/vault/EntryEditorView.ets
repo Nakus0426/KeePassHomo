@@ -223,8 +223,8 @@ export struct EntryEditorView {
       xOffset: 0,
       yOffset: Math.max(targetY, 0),
       animation: {
-        duration: AnimationTokens.STATE_TRANSITION_DURATION,
-        curve: AnimationTokens.STATE_TRANSITION_CURVE,
+        duration: AnimationTokens.DURATION_LOCAL,
+        curve: AnimationTokens.EASE_STATE,
       },
     })
   }
@@ -705,10 +705,7 @@ export struct EntryEditorView {
     .height(ADVANCED_HEADER_HEIGHT)
     .alignItems(VerticalAlign.Center)
     .onClick(() => {
-      this.getUIContext().animateTo({
-        duration: AnimationTokens.STATE_TRANSITION_DURATION,
-        curve: AnimationTokens.STATE_TRANSITION_CURVE,
-      }, () => {
+      this.getUIContext().animateTo(AnimationTokens.LOCAL_ANIMATION, () => {
         this.advancedExpanded = !this.advancedExpanded
       })
     })

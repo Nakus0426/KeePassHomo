@@ -1,6 +1,6 @@
 import { BusinessError } from '@kit.BasicServicesKit'
-import { promptAction, UIContext, UIUtils } from '@kit.ArkUI'
-import { AnimationTokens, VaultGroup } from '@ohos/common'
+import { promptAction } from '@kit.ArkUI'
+import { AnimationTokens, LayerSwitch, PressFeedback, VaultGroup } from '@ohos/common'
 import { LogUtil, ResUtil } from '@pura/harmony-utils'
 import { DsBottomActionBar } from './DsBottomActionBar'
 import { DsBreadcrumb, DsBreadcrumbItemData, DsBreadcrumbSize } from './DsBreadcrumb'
@@ -27,10 +27,10 @@ struct GroupPickerRow {
   @Event onTap: () => void = () => {
   }
   @Local private hovered: boolean = false
-  @Local private pressed: boolean = false
+  private readonly press: PressFeedback = new PressFeedback()
 
   private rowFill(): ResourceColor {
-    if (this.pressed) {
+    if (this.press.pressed) {
       return $r('app.color.ds_surface_highest')
     }
     if (this.hovered || this.selected) {
@@ -80,19 +80,11 @@ struct GroupPickerRow {
     .height(GROUP_ROW_HEIGHT_VP)
     .padding({ left: $r('app.float.ds_gutter'), right: $r('app.float.ds_gutter') })
     .backgroundColor(this.rowFill())
-    .animation(AnimationTokens.FEEDBACK_ANIMATION)
+    .animation(AnimationTokens.pressAnimation(this.press.pressed))
     .onHover((isHover: boolean) => {
       this.hovered = isHover
     })
-    .onTouch((event: TouchEvent) => {
-      if (event.type === TouchType.Down) {
-        this.pressed = true
-        return
-      }
-      if (event.type === TouchType.Up || event.type === TouchType.Cancel) {
-        this.pressed = false
-      }
-    })
+    .onTouch((event: TouchEvent) => this.press.handle(event))
     .onClick(() => this.onTap())
   }
 }
@@ -140,20 +132,15 @@ export struct DsGroupPicker {
   // 新建分组名的校验反馈：提交时置入，输入变化后按同一规则即时重算。
   @Local private newGroupNameError: ResourceStr | undefined = undefined
   @Local private newGroupNameShake: number = 0
-  // 层级切换动画状态：横移量与透明度由 switchLevel 两段式驱动，宽度经 onAreaChange 实测。
-  @Local private levelOffsetX: number = 0
-  @Local private levelOpacity: number = 1
+  // 层级切换动画状态：横移量与透明度由 LayerSwitch 两段式驱动，宽度经 onAreaChange 实测。
+  private readonly layer: LayerSwitch = new LayerSwitch()
   @Local private levelWidthVp: number = 0
-  @Local private levelSwitching: boolean = false
   // 底部确认栏高度：列表按实测高度避让，最后一行不被遮挡。
   @Local private footerHeight: number = 0
   private readonly scroller: Scroller = new Scroller()
   private readonly dialogController: promptAction.DialogController = new promptAction.DialogController()
   private readonly fadeTransition: TransitionEffect = TransitionEffect.OPACITY
-    .animation({
-      duration: AnimationTokens.STATE_TRANSITION_DURATION,
-      curve: AnimationTokens.STATE_TRANSITION_CURVE,
-    })
+    .animation(AnimationTokens.COLOR_ANIMATION)
 
   aboutToAppear(): void {
     this.pathUuids = this.chainToGroup(this.initialGroupUuid)
@@ -285,34 +272,7 @@ export struct DsGroupPicker {
 
   // 层级切换：前进时旧层左移淡出、新层自右侧进入，后退反向。
   private switchLevel(forward: boolean, update: () => void): void {
-    if (this.levelSwitching) {
-      return
-    }
-    this.levelSwitching = true
-    const uiContext: UIContext = this.getUIContext()
-    const offset: number = this.levelSlideOffset
-    const exitParam: AnimateParam = {
-      duration: AnimationTokens.STATE_TRANSITION_DURATION,
-      curve: AnimationTokens.STATE_TRANSITION_CURVE,
-    }
-    exitParam.onFinish = () => {
-      update()
-      // 入场起点必须同步落到渲染树，否则入场动画起点仍是退场终点，新层会反向进入。
-      UIUtils.applySync(() => this.levelOffsetX = forward ? offset : -offset)
-      const enterParam: AnimateParam = {
-        duration: AnimationTokens.STATE_TRANSITION_DURATION,
-        curve: AnimationTokens.STATE_TRANSITION_CURVE,
-      }
-      enterParam.onFinish = () => this.levelSwitching = false
-      uiContext.animateTo(enterParam, () => {
-        this.levelOffsetX = 0
-        this.levelOpacity = 1
-      })
-    }
-    uiContext.animateTo(exitParam, () => {
-      this.levelOpacity = 0
-      this.levelOffsetX = forward ? -offset : offset
-    })
+    this.layer.play(this.getUIContext(), forward, this.levelSlideOffset, update)
   }
 
   private enterGroup(group: VaultGroup): void {
@@ -344,7 +304,7 @@ export struct DsGroupPicker {
     if (this.pathUuids.length === 0) {
       return false
     }
-    if (this.levelSwitching) {
+    if (this.layer.switching) {
       // 层级动画进行中：此时层栈正在变，先吃掉这次返回，免得动画中途误收半模态。
       return true
     }
@@ -410,7 +370,7 @@ export struct DsGroupPicker {
         DsBreadcrumb({
           items: this.breadcrumbItems,
           breadcrumbSize: DsBreadcrumbSize.Medium,
-          disabled: this.levelSwitching,
+          disabled: this.layer.switching,
           onSelect: (index: number) => this.jumpTo(index),
         })
           .height($r('app.float.ds_breadcrumb_height_md'))
@@ -452,8 +412,8 @@ export struct DsGroupPicker {
     .padding({ top: $r('app.float.ds_space_sm'), bottom: this.footerHeight })
     // 滚动穿透：列表内容进入悬浮标题栏下方，由标题栏渐变模糊覆盖。
     .clip(false)
-    .translate({ x: this.levelOffsetX })
-    .opacity(this.levelOpacity)
+    .translate({ x: this.layer.offsetX })
+    .opacity(this.layer.opacity)
     .onTouch(() => this.onActivity())
     .onAreaChange((_oldValue: Area, newValue: Area) => {
       this.levelWidthVp = this.getUIContext().px2vp(newValue.width as number)
@@ -473,8 +433,8 @@ export struct DsGroupPicker {
     .edgeEffect(EdgeEffect.Spring, { alwaysEnabled: true, effectEdge: EffectEdge.START | EffectEdge.END })
     .clip(false)
     .align(Alignment.Top)
-    .translate({ x: this.levelOffsetX })
-    .opacity(this.levelOpacity)
+    .translate({ x: this.layer.offsetX })
+    .opacity(this.layer.opacity)
     .onAreaChange((_oldValue: Area, newValue: Area) => {
       this.levelWidthVp = this.getUIContext().px2vp(newValue.width as number)
     })

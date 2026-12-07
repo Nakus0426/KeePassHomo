@@ -1,4 +1,4 @@
-import { AnimationTokens } from '@ohos/common'
+import { AnimationTokens, PressFeedback } from '@ohos/common'
 
 export enum DsMenuItemTheme {
   Default,
@@ -18,7 +18,7 @@ export struct DsMenuItem {
   // 传入即整行替换默认的图标 + 标签，优先级高于 icon / label。
   @BuilderParam customRow?: () => void
   @Local private hovered: boolean = false
-  @Local private pressed: boolean = false
+  private readonly press: PressFeedback = new PressFeedback()
 
   private contentColor(): ResourceColor {
     if (this.theme === DsMenuItemTheme.Success) {
@@ -44,23 +44,14 @@ export struct DsMenuItem {
       }
       .width('100%')
       .height($r('app.float.ds_context_menu_item_height'))
-      .backgroundColor(this.pressed
+      .backgroundColor(this.press.pressed
         ? $r('app.color.ds_surface_highest')
         : (this.hovered ? $r('app.color.ds_surface_hover') : $r('app.color.ds_surface_lowest')))
-      .animation({
-        duration: AnimationTokens.STATE_TRANSITION_DURATION,
-        curve: AnimationTokens.STATE_TRANSITION_CURVE,
-      })
+      .animation(AnimationTokens.pressAnimation(this.press.pressed))
       .onHover((isHover: boolean) => {
         this.hovered = isHover
       })
-      .onTouch((event: TouchEvent) => {
-        if (event.type === TouchType.Down) {
-          this.pressed = true
-        } else if (event.type === TouchType.Up || event.type === TouchType.Cancel) {
-          this.pressed = false
-        }
-      })
+      .onTouch((event: TouchEvent) => this.press.handle(event))
       .onClick(() => this.onAction())
     } else {
       Row({ space: $r('app.float.ds_space_md') }) {
@@ -85,23 +76,14 @@ export struct DsMenuItem {
       .width('100%')
       .height($r('app.float.ds_context_menu_item_height'))
       .padding({ left: $r('app.float.ds_gutter'), right: $r('app.float.ds_gutter') })
-      .backgroundColor(this.pressed
+      .backgroundColor(this.press.pressed
         ? $r('app.color.ds_surface_highest')
         : (this.hovered ? $r('app.color.ds_surface_hover') : $r('app.color.ds_surface_lowest')))
-      .animation({
-        duration: AnimationTokens.STATE_TRANSITION_DURATION,
-        curve: AnimationTokens.STATE_TRANSITION_CURVE,
-      })
+      .animation(AnimationTokens.pressAnimation(this.press.pressed))
       .onHover((isHover: boolean) => {
         this.hovered = isHover
       })
-      .onTouch((event: TouchEvent) => {
-        if (event.type === TouchType.Down) {
-          this.pressed = true
-        } else if (event.type === TouchType.Up || event.type === TouchType.Cancel) {
-          this.pressed = false
-        }
-      })
+      .onTouch((event: TouchEvent) => this.press.handle(event))
       .onClick(() => this.onAction())
     }
   }

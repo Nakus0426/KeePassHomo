@@ -1,4 +1,4 @@
-import { AnimationTokens } from '@ohos/common'
+import { AnimationTokens, PressFeedback } from '@ohos/common'
 import { DsColorLadder } from './DsColorLadder'
 
 export enum DsTagTone {
@@ -73,7 +73,7 @@ export struct DsTag {
   // 自定义内容插槽：提供后替代 text，内容自带前景色。
   @BuilderParam contentBuilder?: () => void
   @Local private hovered: boolean = false
-  @Local private pressed: boolean = false
+  private readonly press: PressFeedback = new PressFeedback()
 
   @Computed
   get palette(): TagPalette {
@@ -81,11 +81,11 @@ export struct DsTag {
       if (this.selected) {
         const primary = DsColorLadder.PRIMARY
         return {
-          container: this.pressed ? primary.press : (this.hovered ? primary.hover : primary.base),
+          container: this.press.pressed ? primary.press : (this.hovered ? primary.hover : primary.base),
           content: primary.onColor,
         }
       }
-      if (this.pressed) {
+      if (this.press.pressed) {
         return { container: $r('app.color.ds_surface_highest'), content: $r('app.color.ds_text_primary') }
       }
       if (this.hovered) {
@@ -141,22 +141,13 @@ export struct DsTag {
     .borderRadius($r('app.float.ds_radius_none'))
     .alignItems(VerticalAlign.Center)
     .justifyContent(FlexAlign.Center)
-    .animation(AnimationTokens.FEEDBACK_ANIMATION)
+    .animation(AnimationTokens.pressAnimation(this.press.pressed))
     .onHover((isHover: boolean) => {
       if (this.interactive) {
         this.hovered = isHover
       }
     })
-    .onTouch((event: TouchEvent) => {
-      if (!this.interactive) {
-        return
-      }
-      if (event.type === TouchType.Down) {
-        this.pressed = true
-      } else if (event.type === TouchType.Up || event.type === TouchType.Cancel) {
-        this.pressed = false
-      }
-    })
+    .onTouch((event: TouchEvent) => this.press.handle(event, this.interactive))
     .onClick(() => {
       if (this.interactive) {
         this.onTap()

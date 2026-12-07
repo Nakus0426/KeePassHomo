@@ -25,10 +25,7 @@ export class GroupRowShift {
 
 export function groupRowTransition(shiftVp: number): TransitionEffect {
   const enterOpacity: TransitionEffect = TransitionEffect.OPACITY
-    .animation({
-      duration: AnimationTokens.STATE_TRANSITION_DURATION,
-      curve: AnimationTokens.STATE_TRANSITION_CURVE,
-    })
+    .animation(AnimationTokens.LIST_ANIMATION)
   const enter: TransitionEffect = shiftVp === 0
     ? enterOpacity.combine(TransitionEffect.scale({
       x: AnimationTokens.CARD_ENTER_SCALE,
@@ -36,10 +33,7 @@ export function groupRowTransition(shiftVp: number): TransitionEffect {
     }))
     : enterOpacity.combine(TransitionEffect.translate({ y: shiftVp }))
   const exit: TransitionEffect = TransitionEffect.OPACITY
-    .animation({
-      duration: AnimationTokens.STATE_TRANSITION_DURATION,
-      curve: AnimationTokens.STATE_TRANSITION_CURVE,
-    })
+    .animation(AnimationTokens.LIST_ANIMATION)
     .combine(TransitionEffect.scale({
       x: AnimationTokens.CARD_EXIT_SCALE,
       y: AnimationTokens.CARD_EXIT_SCALE,
@@ -155,10 +149,7 @@ export struct GroupRow {
       y: this.removing ? AnimationTokens.CARD_EXIT_SCALE : 1,
     })
     .clip(this.removing)
-    .animation({
-      duration: AnimationTokens.STATE_TRANSITION_DURATION,
-      curve: AnimationTokens.STATE_TRANSITION_CURVE,
-    })
+    .animation(AnimationTokens.EXIT_ANIMATION)
     .swipeAction({
       end: this.actionsEnabled ? () => {
         this.swipeActions()

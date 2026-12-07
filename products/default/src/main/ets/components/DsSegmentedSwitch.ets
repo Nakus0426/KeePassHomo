@@ -107,7 +107,7 @@ export struct DsSegmentedSwitch {
     return clamped
   }
 
-  // 跟手期间直接赋值不加过渡；落位与点击切换走 300ms 反馈曲线。
+  // 跟手期间直接赋值不加过渡；落位与点击切换走小范围位移档。
   private moveThumbTo(index: number, animated: boolean): void {
     if (this.slotWidth <= 0) {
       return
@@ -117,7 +117,7 @@ export struct DsSegmentedSwitch {
       this.thumbX = target
       return
     }
-    this.getUIContext().animateTo(AnimationTokens.FEEDBACK_ANIMATION, () => {
+    this.getUIContext().animateTo(AnimationTokens.SMALL_ANIMATION, () => {
       this.thumbX = target
     })
   }
@@ -245,7 +245,7 @@ export struct DsSegmentedSwitch {
             .height(this.slotHeight)
             .backgroundColor(this.slotFill(index))
             .animation({
-              duration: this.transparentBackground ? 0 : AnimationTokens.DURATION_FEEDBACK,
+              duration: this.transparentBackground ? 0 : AnimationTokens.DURATION_COLOR,
               curve: AnimationTokens.EASE_STATE,
             })
         }, (item: DsSegmentedSwitchItem, index: number) => `${index}_${item.enabled}_${item.label}`)
@@ -275,7 +275,7 @@ export struct DsSegmentedSwitch {
                 .fontWeight(600)
                 .letterSpacing(LABEL_LETTER_SPACING)
                 .fontColor(this.labelColor(index))
-                .animation(AnimationTokens.FEEDBACK_ANIMATION)
+                .animation(AnimationTokens.pressAnimation(this.pressedIndex === index))
                 .maxLines(1)
             }
           }

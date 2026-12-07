@@ -1,7 +1,8 @@
 import { UIContext, UIUtils } from '@kit.ArkUI'
+import { AnimationTokens } from '@ohos/common'
 
-const FADE_DURATION_MS: number = 300
-const FADE_TIMEOUT_MS: number = 400
+const FADE_DURATION_MS: number = AnimationTokens.DURATION_ROUTE
+const FADE_TIMEOUT_MS: number = FADE_DURATION_MS + 50
 
 export interface FadeDestinationCallbacks {
   onFadeStart: (isEnter: boolean) => void
@@ -39,7 +40,7 @@ NavigationAnimatedTransition | undefined {
       })
       uiContext.animateTo({
         duration: FADE_DURATION_MS,
-        curve: Curve.EaseInOut,
+        curve: AnimationTokens.EASE_STATE,
         onFinish: () => {
           proxy.finishTransition()
         },

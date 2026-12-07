@@ -280,7 +280,7 @@ export struct DsInput {
       x: this.hasClearValue ? 1 : AnimationTokens.INPUT_CLEAR_SCALE,
       y: this.hasClearValue ? 1 : AnimationTokens.INPUT_CLEAR_SCALE,
     })
-    .animation(AnimationTokens.FEEDBACK_ANIMATION)
+    .animation(AnimationTokens.SMALL_ANIMATION)
     .hitTestBehavior(this.hasClearValue ? HitTestMode.Default : HitTestMode.None)
     .accessibilityLevel(this.hasClearValue ? 'auto' : 'no-hide-descendants')
   }
@@ -404,6 +404,6 @@ export struct DsInput {
       color: this.inputBorderColor,
       radius: $r('app.float.ds_radius_none'),
     })
-    .animation(AnimationTokens.FEEDBACK_ANIMATION)
+    .animation(AnimationTokens.COLOR_ANIMATION)
   }
 }

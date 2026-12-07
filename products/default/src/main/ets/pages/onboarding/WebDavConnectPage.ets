@@ -3,6 +3,7 @@ import {
   AnimationTokens,
   ContentSlideTransition,
   DelayedVisibility,
+  PressFeedback,
   SlideFrame,
   WebDavEntry,
   WebDavProbeErrorCategory,
@@ -35,15 +36,9 @@ import { DsControlSize } from '../../components/DsControlSize'
 // 提示条在表单内就地出现/消失：轻微位移 + 淡入淡出，避免高度插入显得生硬。
 const NOTICE_TRANSITION: TransitionEffect = TransitionEffect.asymmetric(
   TransitionEffect.OPACITY.combine(TransitionEffect.translate({ y: AnimationTokens.BANNER_ENTER_OFFSET }))
-    .animation({
-      duration: AnimationTokens.STATE_TRANSITION_DURATION,
-      curve: AnimationTokens.STATE_TRANSITION_CURVE,
-    }),
+    .animation(AnimationTokens.LOCAL_ANIMATION),
   TransitionEffect.OPACITY.combine(TransitionEffect.translate({ y: AnimationTokens.BANNER_EXIT_OFFSET }))
-    .animation({
-      duration: AnimationTokens.STATE_TRANSITION_DURATION,
-      curve: AnimationTokens.STATE_TRANSITION_CURVE,
-    }),
+    .animation(AnimationTokens.EXIT_ANIMATION),
 )
 
 // 「下一步」连接成功后，按钮短暂停留「连接成功」的时长。
@@ -58,7 +53,7 @@ struct WebDavFileRow {
   @Event onActivate: () => void = () => {
   }
   @Local private hovered: boolean = false
-  @Local private pressed: boolean = false
+  private readonly press: PressFeedback = new PressFeedback()
 
   private isKdbx(): boolean {
     return !this.entry.isCollection && this.entry.name.toLowerCase().endsWith('.kdbx')
@@ -72,7 +67,7 @@ struct WebDavFileRow {
     if (!this.clickable()) {
       return $r('app.color.ds_surface_low')
     }
-    if (this.pressed) {
+    if (this.press.pressed) {
       return $r('app.color.ds_surface_highest')
     }
     if (this.hovered) {
@@ -132,7 +127,7 @@ struct WebDavFileRow {
         DsRadio({
           checked: this.selected,
           hovered: this.hovered,
-          pressed: this.pressed,
+          pressed: this.press.pressed,
           radioSize: DsControlSize.Medium,
         })
       }
@@ -146,25 +141,14 @@ struct WebDavFileRow {
     })
     .backgroundColor(this.rowFill())
     .borderRadius($r('app.float.ds_radius_none'))
-    .animation(AnimationTokens.FEEDBACK_ANIMATION)
+    .animation(AnimationTokens.pressAnimation(this.press.pressed))
     .onHover((isHover: boolean) => {
       if (!this.clickable()) {
         return
       }
       this.hovered = isHover
     })
-    .onTouch((event: TouchEvent) => {
-      if (!this.clickable()) {
-        return
-      }
-      if (event.type === TouchType.Down) {
-        this.pressed = true
-        return
-      }
-      if (event.type === TouchType.Up || event.type === TouchType.Cancel) {
-        this.pressed = false
-      }
-    })
+    .onTouch((event: TouchEvent) => this.press.handle(event, this.clickable()))
     .onClick(() => this.onActivate())
   }
 }

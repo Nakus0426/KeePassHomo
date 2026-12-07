@@ -38,7 +38,7 @@ export class ContentSlideTransition {
       }
     }
     return {
-      timeout: CONTENT_SLIDE_START_FRAME_DELAY + AnimationTokens.STATE_TRANSITION_DURATION + CONTENT_SLIDE_TIMEOUT_MARGIN,
+      timeout: CONTENT_SLIDE_START_FRAME_DELAY + AnimationTokens.DURATION_LOCAL + CONTENT_SLIDE_TIMEOUT_MARGIN,
       transition: (proxy: TabContentTransitionProxy) => {
         const timer: number = ContentSlideTransition.play(uiContext, frame, from, to, to > from ? 1 : -1,
           containerWidth, () => proxy.finishTransition())
@@ -66,11 +66,7 @@ export class ContentSlideTransition {
       }
     })
     return setTimeout(() => {
-      uiContext.animateTo({
-        duration: AnimationTokens.STATE_TRANSITION_DURATION,
-        curve: AnimationTokens.STATE_TRANSITION_CURVE,
-        onFinish: onFinish,
-      }, () => {
+      uiContext.animateTo(AnimationTokens.withFinish(AnimationTokens.LOCAL_ANIMATION, onFinish), () => {
         frame.opacity[from] = 0
         frame.offsetX[from] = -direction * offset
         frame.opacity[to] = 1

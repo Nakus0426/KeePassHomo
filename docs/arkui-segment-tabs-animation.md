@@ -66,8 +66,8 @@
 ```
 
 `tabContentTransition(from, to)` 不再在页面内各写一份：统一调用 `common/src/main/ets/animation/ContentSlideTransition.ets` 的
-`ContentSlideTransition.tabTransition(uiContext, frame, from, to, containerWidth, onStartTimer)`。参数（位移比例 0.2、300ms、
-`cubic-bezier(0.2, 0, 0, 1)`、16ms 起始帧延迟与超时余量）在该文件唯一定义，对应 pen 公共组件 `Band · 06 · 动效`；页面只保留三个
+`ContentSlideTransition.tabTransition(uiContext, frame, from, to, containerWidth, onStartTimer)`。参数（位移比例 0.2、200ms、
+`cubic-bezier(0, 0, 0, 1)`、16ms 起始帧延迟与超时余量）在该文件唯一定义，对应 pen 公共组件 `Band · 06 · 动效`；页面只保留三个
 `@Local` 数组并组装 `SlideFrame` 传入。`from === to` 的早退同样由该函数处理。
 
 ## 约束

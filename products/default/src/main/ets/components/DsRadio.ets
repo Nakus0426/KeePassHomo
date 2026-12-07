@@ -71,7 +71,7 @@ export struct DsRadio {
         .height(this.controlSize)
         .border({ width: this.strokeWidth, color: this.ringColor })
         .borderRadius($r('app.float.ds_radius_none'))
-        .animation(AnimationTokens.FEEDBACK_ANIMATION)
+        .animation(AnimationTokens.COLOR_ANIMATION)
       Column()
         .width(this.dotSize)
         .height(this.dotSize)
@@ -79,7 +79,7 @@ export struct DsRadio {
         .borderRadius($r('app.float.ds_radius_none'))
         .opacity(this.checked ? 1 : 0)
         .scale({ x: this.checked ? 1 : 0, y: this.checked ? 1 : 0 })
-        .animation(AnimationTokens.FEEDBACK_ANIMATION)
+        .animation(AnimationTokens.SMALL_ANIMATION)
     }
     .width(this.controlSize)
     .height(this.controlSize)

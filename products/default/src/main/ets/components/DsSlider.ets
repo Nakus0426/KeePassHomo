@@ -1,4 +1,4 @@
-import { AnimationTokens, measureVp } from '@ohos/common'
+import { AnimationTokens, measureVp, PressFeedback } from '@ohos/common'
 import { DsColorLadder } from './DsColorLadder'
 import { DsControlSize } from './DsControlSize'
 
@@ -24,7 +24,7 @@ export struct DsSlider {
 
   @Local private trackWidth: number = 0
   @Local private hovered: boolean = false
-  @Local private pressed: boolean = false
+  private readonly press: PressFeedback = new PressFeedback()
 
   @Computed
   get thumbSize(): Resource {
@@ -72,7 +72,7 @@ export struct DsSlider {
 
   @Computed
   get active(): boolean {
-    return this.hovered || this.pressed
+    return this.hovered || this.press.pressed
   }
 
   @Computed
@@ -100,7 +100,7 @@ export struct DsSlider {
     if (this.disabled) {
       return $r('app.color.ds_text_disabled')
     }
-    if (this.pressed) {
+    if (this.press.pressed) {
       return DsColorLadder.PRIMARY.press
     }
     return this.hovered ? DsColorLadder.PRIMARY.hover : DsColorLadder.PRIMARY.base
@@ -128,10 +128,7 @@ export struct DsSlider {
 
   // 点击与拖动跨档都走同一段位移过渡；值没跨档时不触发更新，也就没有动画。
   private applyValue(x: number): void {
-    this.getUIContext().animateTo({
-      duration: AnimationTokens.DURATION_FAST,
-      curve: AnimationTokens.EASE_STATE,
-    }, () => {
+    this.getUIContext().animateTo(AnimationTokens.SMALL_ANIMATION, () => {
       this.updateFromX(x)
     })
   }
@@ -147,7 +144,7 @@ export struct DsSlider {
       Row()
         .height(this.trackHeightVp)
         .backgroundColor(this.accentColor)
-        .animation(AnimationTokens.FEEDBACK_ANIMATION)
+        .animation(AnimationTokens.SMALL_ANIMATION)
         .width(this.activeWidth)
         .position({ x: 0, y: (this.frameHeight - this.trackHeightVp) / 2 })
 
@@ -155,10 +152,10 @@ export struct DsSlider {
       Row()
         .width(this.haloSize)
         .height(this.haloSize)
-        .backgroundColor(this.pressed ? DsColorLadder.RING_MUTED : DsColorLadder.RING_SUBTLE)
+        .backgroundColor(this.press.pressed ? DsColorLadder.RING_MUTED : DsColorLadder.RING_SUBTLE)
         .opacity(this.active ? 1 : 0)
         .scale({ x: this.active ? 1 : 0.8, y: this.active ? 1 : 0.8 })
-        .animation(AnimationTokens.FEEDBACK_ANIMATION)
+        .animation(AnimationTokens.pressAnimation(this.press.pressed))
         .hitTestBehavior(HitTestMode.None)
         .position({
           x: this.thumbLeft + (this.thumbSizeVp - this.haloSize) / 2,
@@ -169,7 +166,7 @@ export struct DsSlider {
         .width(this.thumbSizeVp)
         .height(this.thumbSizeVp)
         .backgroundColor(this.accentColor)
-        .animation(AnimationTokens.FEEDBACK_ANIMATION)
+        .animation(AnimationTokens.COLOR_ANIMATION)
         .position({ x: this.thumbLeft, y: (this.frameHeight - this.thumbSizeVp) / 2 })
     }
     .width('100%')
@@ -194,17 +191,9 @@ export struct DsSlider {
       if (this.disabled) {
         return
       }
-      if (event.type === TouchType.Down) {
-        this.pressed = true
+      this.press.handle(event)
+      if (event.type === TouchType.Down || event.type === TouchType.Move) {
         this.applyValue(event.touches[0].x)
-        return
-      }
-      if (event.type === TouchType.Move) {
-        this.applyValue(event.touches[0].x)
-        return
-      }
-      if (event.type === TouchType.Up || event.type === TouchType.Cancel) {
-        this.pressed = false
       }
     })
   }

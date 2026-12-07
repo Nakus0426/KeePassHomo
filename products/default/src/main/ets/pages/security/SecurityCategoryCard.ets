@@ -1,5 +1,5 @@
 import { AuditSeverity } from '@ohos/common'
-import { AnimationTokens } from '@ohos/common'
+import { AnimationTokens, PressFeedback } from '@ohos/common'
 import { DsTextLevel, dsTextStyle } from '../../components/DsTextStyle'
 import { SecurityCategoryRow } from '../../viewmodel/SecurityViewModel'
 import { severityTextTone } from './SecurityPresentation'
@@ -20,7 +20,7 @@ export struct SecurityCategoryCard {
   }
 
   @Local private hovered: boolean = false
-  @Local private pressed: boolean = false
+  private readonly press: PressFeedback = new PressFeedback()
 
   @Computed
   get tone(): AuditSeverity | undefined {
@@ -47,7 +47,7 @@ export struct SecurityCategoryCard {
     if (!this.row.enabled) {
       return Color.Transparent
     }
-    if (this.pressed) {
+    if (this.press.pressed) {
       return $r('app.color.ds_overlay_muted')
     }
     if (this.hovered) {
@@ -62,7 +62,7 @@ export struct SecurityCategoryCard {
         .width('100%')
         .height('100%')
         .backgroundColor(this.overlayColor)
-        .animation(AnimationTokens.FEEDBACK_ANIMATION)
+        .animation(AnimationTokens.pressAnimation(this.press.pressed))
         .hitTestBehavior(HitTestMode.None)
 
       Column({ space: $r('app.float.ds_space_sm') }) {
@@ -99,24 +99,13 @@ export struct SecurityCategoryCard {
     .width('100%')
     .height(SECURITY_CATEGORY_CARD_HEIGHT_VP)
     .backgroundColor(this.baseColor)
-    .animation(AnimationTokens.FEEDBACK_ANIMATION)
+    .animation(AnimationTokens.pressAnimation(this.press.pressed))
     .onHover((isHover: boolean) => {
       if (this.row.enabled) {
         this.hovered = isHover
       }
     })
-    .onTouch((event: TouchEvent) => {
-      if (!this.row.enabled) {
-        return
-      }
-      if (event.type === TouchType.Down) {
-        this.pressed = true
-        return
-      }
-      if (event.type === TouchType.Up || event.type === TouchType.Cancel) {
-        this.pressed = false
-      }
-    })
+    .onTouch((event: TouchEvent) => this.press.handle(event, this.row.enabled))
     .onClick(() => {
       if (this.row.enabled) {
         this.onSelect()

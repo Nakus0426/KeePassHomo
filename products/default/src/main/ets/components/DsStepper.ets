@@ -30,10 +30,7 @@ export struct DsStepper {
 
   @Monitor('currentIndex')
   onCurrentIndexChanged(): void {
-    this.getUIContext().animateTo({
-      duration: AnimationTokens.STATE_TRANSITION_DURATION,
-      curve: AnimationTokens.STATE_TRANSITION_CURVE,
-    }, () => {
+    this.getUIContext().animateTo(AnimationTokens.LOCAL_ANIMATION, () => {
       this.progress = this.currentIndex
     })
   }
@@ -117,20 +114,14 @@ export struct DsStepper {
       .backgroundColor(this.markerFill(index))
       .border({ width: this.markerBorderWidth(index), color: this.markerBorderColor() })
       .borderRadius(0)
-      .animation({
-        duration: AnimationTokens.STATE_TRANSITION_DURATION,
-        curve: AnimationTokens.STATE_TRANSITION_CURVE,
-      })
+      .animation(AnimationTokens.COLOR_ANIMATION)
 
       Text(label)
         .fontSize($r('app.float.ds_font_label_md'))
         .fontWeight(this.labelWeight(index))
         .fontColor(this.labelColor(index))
         .maxLines(1)
-        .animation({
-          duration: AnimationTokens.STATE_TRANSITION_DURATION,
-          curve: AnimationTokens.STATE_TRANSITION_CURVE,
-        })
+        .animation(AnimationTokens.COLOR_ANIMATION)
     }
     .alignItems(VerticalAlign.Center)
     .onClick(() => {

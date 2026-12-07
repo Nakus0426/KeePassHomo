@@ -12,9 +12,11 @@ const TAG_INPUT_CHARS: number = 10
 const TAG_LABEL_MAX_CHARS: number = 200
 // 标签在换行流里，只做透明度 + 4vp 位移；缩放或改宽会让同一行的标签跟着抖动。
 const TAG_ENTER_OFFSET: number = 4
+// 进场标记要覆盖标签的进场过渡（小范围 150ms），再留一帧余量。
+const TAG_ENTER_CLEAR_MS: number = AnimationTokens.DURATION_SMALL + 50
 const TAG_ENTER_TRANSITION: TransitionEffect = TransitionEffect.OPACITY
   .combine(TransitionEffect.translate({ y: TAG_ENTER_OFFSET }))
-  .animation(AnimationTokens.FEEDBACK_ANIMATION)
+  .animation(AnimationTokens.SMALL_ANIMATION)
 
 // 可编辑标签：点标签改名、点 × 删除、点 + 追加，同一时刻只有一个输入井。
 @ComponentV2
@@ -116,30 +118,26 @@ export struct EntryTagEditor {
       const cleared: Set<string> = new Set(this.enteringTags)
       cleared.delete(tag)
       this.enteringTags = cleared
-    }, AnimationTokens.DURATION_FEEDBACK + 100)
+    }, TAG_ENTER_CLEAR_MS)
   }
 
   private remove(tag: string): void {
     if (this.leavingTag !== '') {
       return
     }
-    // 收窄用减速曲线：EASE_EXIT 末段在加速，收起时会「啪」地合上；减速到静止才有回弹后的安定感。
-    this.getUIContext().animateTo({
-      duration: AnimationTokens.STATE_TRANSITION_DURATION,
-      curve: AnimationTokens.EASE_STATE,
-      onFinish: () => {
-        if (this.leavingTag !== tag) {
-          return
-        }
-        this.editor.removeTag(tag)
-        const widths: Map<string, number> = new Map(this.slotWidths)
-        widths.delete(tag)
-        this.slotWidths = widths
-        this.estimatedWidths.delete(tag)
-        this.leavingTag = ''
-        this.onActivity()
-      },
-    }, () => {
+    // 收窄用状态曲线：EASE_EXIT 末段在加速，收起时会「啪」地合上；减速到静止才有回弹后的安定感。
+    this.getUIContext().animateTo(AnimationTokens.withFinish(AnimationTokens.CONTENT_ANIMATION, () => {
+      if (this.leavingTag !== tag) {
+        return
+      }
+      this.editor.removeTag(tag)
+      const widths: Map<string, number> = new Map(this.slotWidths)
+      widths.delete(tag)
+      this.slotWidths = widths
+      this.estimatedWidths.delete(tag)
+      this.leavingTag = ''
+      this.onActivity()
+    }), () => {
       this.leavingTag = tag
     })
   }
@@ -302,7 +300,7 @@ export struct EntryTagEditor {
       width: $r('app.float.ds_border_width'),
       color: this.invalid ? $r('app.color.ds_error') : $r('app.color.ds_primary'),
     })
-    .animation(AnimationTokens.FEEDBACK_ANIMATION)
+    .animation(AnimationTokens.COLOR_ANIMATION)
   }
 
   // 输入井与 + 也走槽位：行内间距统一由槽位右内距给出，收起时才能连间距一起收掉。

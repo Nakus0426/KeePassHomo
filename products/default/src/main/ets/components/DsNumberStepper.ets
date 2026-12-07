@@ -119,7 +119,7 @@ export struct DsNumberStepper {
         .fontSize(this.metrics.icon)
         .fontColor([this.glyphColor(this.isEnabled(increase))])
         .foregroundColor(this.glyphColor(this.isEnabled(increase)))
-        .animation(AnimationTokens.FEEDBACK_ANIMATION)
+        .animation(AnimationTokens.COLOR_ANIMATION)
     }
     .width(this.metrics.button)
     .height(this.metrics.button)
@@ -130,7 +130,7 @@ export struct DsNumberStepper {
     .responseRegion(this.touchRegion())
     .accessibilityText(ResUtil.getStringSync(
       increase ? $r('app.string.number_stepper_increase') : $r('app.string.number_stepper_decrease')))
-    .animation(AnimationTokens.FEEDBACK_ANIMATION)
+    .animation(AnimationTokens.pressAnimation(this.pressed(increase)))
     .enabled(this.isEnabled(increase))
     .onHover((isHover: boolean) => {
       if (this.isEnabled(increase)) {
@@ -167,7 +167,7 @@ export struct DsNumberStepper {
         .fontWeight(600)
         .fontColor(this.disabled ? $r('app.color.ds_text_disabled') : $r('app.color.ds_text_primary'))
         .fontFamily(PASSWORD_FONT_FAMILY)
-        .animation(AnimationTokens.FEEDBACK_ANIMATION)
+        .animation(AnimationTokens.COLOR_ANIMATION)
 
       this.stepButton(true)
     }
@@ -177,6 +177,6 @@ export struct DsNumberStepper {
     .borderRadius($r('app.float.ds_radius_none'))
     .alignItems(VerticalAlign.Center)
     .enabled(!this.disabled)
-    .animation(AnimationTokens.FEEDBACK_ANIMATION)
+    .animation(AnimationTokens.COLOR_ANIMATION)
   }
 }

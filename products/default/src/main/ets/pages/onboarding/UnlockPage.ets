@@ -142,7 +142,7 @@ export struct UnlockPage {
     }
     this.enterPending = false
     this.getUIContext().animateTo({
-      duration: AnimationTokens.STATE_TRANSITION_DURATION,
+      duration: AnimationTokens.DURATION_ROUTE,
       curve: AnimationTokens.EASE_ENTER,
       onFinish: () => this.entering = false,
     }, () => {
@@ -201,7 +201,7 @@ export struct UnlockPage {
       }, () => {
         this.formProgress = 1
       })
-    }, AnimationTokens.DURATION_FAST)
+    }, AnimationTokens.DURATION_SMALL)
   }
 
   private chooseKeyFile(): void {
@@ -229,7 +229,7 @@ export struct UnlockPage {
     }
     // 提示条常驻但透明，先归位再动画，保证首次出现与退出中途重现都有起始帧。
     this.errorBannerOffset = AnimationTokens.BANNER_ENTER_OFFSET
-    this.getUIContext().animateTo(AnimationTokens.FEEDBACK_ANIMATION, () => {
+    this.getUIContext().animateTo(AnimationTokens.LOCAL_ANIMATION, () => {
       this.errorBannerOffset = 0
       this.errorBannerOpacity = 1
     })
@@ -240,10 +240,7 @@ export struct UnlockPage {
     if (this.errorBannerOpacity === 0) {
       return
     }
-    this.getUIContext().animateTo({
-      duration: AnimationTokens.DURATION_FAST,
-      curve: AnimationTokens.EASE_EXIT,
-    }, () => {
+    this.getUIContext().animateTo(AnimationTokens.EXIT_ANIMATION, () => {
       this.errorBannerOffset = AnimationTokens.BANNER_EXIT_OFFSET
       this.errorBannerOpacity = 0
     })

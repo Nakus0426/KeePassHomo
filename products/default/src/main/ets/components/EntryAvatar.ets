@@ -95,7 +95,7 @@ export struct EntryAvatar {
     .scale({ x: this.avatarScale, y: this.avatarScale })
     .onAppear(() => {
       if (this.avatarScale < 1) {
-        this.getUIContext().animateTo(AnimationTokens.FEEDBACK_ANIMATION, () => this.avatarScale = 1)
+        this.getUIContext().animateTo(AnimationTokens.SMALL_ANIMATION, () => this.avatarScale = 1)
       }
     })
   }

@@ -1,7 +1,6 @@
-import { curves } from '@kit.ArkUI'
+import { AnimationTokens } from './AnimationTokens'
 
 const SHRINK_SCALE: number = 0.78
-const SHRINK_DURATION: number = 90
 
 @ObservedV2
 export class BounceAnimator {
@@ -14,21 +13,14 @@ export class BounceAnimator {
       return
     }
     this.animating = true
-    context.animateTo({
-      duration: SHRINK_DURATION,
-      curve: Curve.EaseIn,
-      onFinish: () => {
-        onShrunk?.()
-        context.animateTo({
-          curve: curves.springMotion(0.22, 0.82, 0),
-          onFinish: () => {
-            this.animating = false
-          },
-        }, () => {
-          this.scale = 1
-        })
-      },
-    }, () => {
+    context.animateTo(AnimationTokens.withFinish(AnimationTokens.SMALL_ANIMATION, () => {
+      onShrunk?.()
+      context.animateTo(AnimationTokens.withFinish(AnimationTokens.PRESS_RELEASE_ANIMATION, () => {
+        this.animating = false
+      }), () => {
+        this.scale = 1
+      })
+    }), () => {
       this.scale = SHRINK_SCALE
     })
   }

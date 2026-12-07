@@ -191,10 +191,7 @@ export struct AppShell {
     .hitTestBehavior(HitTestMode.Default)
     .transition(TransitionEffect.move(TransitionEdge.BOTTOM)
       .combine(TransitionEffect.OPACITY)
-      .animation({
-        duration: AnimationTokens.STATE_TRANSITION_DURATION,
-        curve: AnimationTokens.STATE_TRANSITION_CURVE,
-      }))
+      .animation(AnimationTokens.LAYER_ANIMATION))
   }
 
   // 前后台切换时的隐私遮罩：只露品牌标识，不展示启动页的版本号与加载节拍。
@@ -239,7 +236,7 @@ export struct AppShell {
           .barPosition(BarPosition.End)
           .barHeight(0)
           .scrollable(false)
-          .animationDuration(AnimationTokens.DURATION_FEEDBACK)
+          .animationDuration(AnimationTokens.DURATION_LOCAL)
           .onChange((index: number) => this.app.switchModule(MODULES[index].route))
 
           if (!this.home.batchMode) {

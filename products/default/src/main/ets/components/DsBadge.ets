@@ -9,10 +9,10 @@ export enum DsBadgeSize {
 // 出现 0.6→1，消失 1→0.4，均带淡入淡出；数字变化只换文本，不重播。
 const BADGE_APPEAR: TransitionEffect = TransitionEffect.OPACITY
   .combine(TransitionEffect.scale({ x: 0.6, y: 0.6 }))
-  .animation(AnimationTokens.FEEDBACK_ANIMATION)
+  .animation(AnimationTokens.SMALL_ANIMATION)
 const BADGE_DISAPPEAR: TransitionEffect = TransitionEffect.OPACITY
   .combine(TransitionEffect.scale({ x: 0.4, y: 0.4 }))
-  .animation(AnimationTokens.FEEDBACK_ANIMATION)
+  .animation(AnimationTokens.SMALL_ANIMATION)
 
 // 状态徽标：0 画方点，大于 0 画数字（超过 9 显示 9+）。组件不带定位，挂载由宿主负责。
 @ComponentV2

@@ -125,9 +125,9 @@ export struct MorphIcon {
         startTimestamp = info.timestamp
       }
       const elapsed: number = (info.timestamp - startTimestamp) / 1000000
-      const fraction: number = Math.min(elapsed / AnimationTokens.STATE_TRANSITION_DURATION, 1)
+      const fraction: number = Math.min(elapsed / AnimationTokens.DURATION_COMPLEX, 1)
       this.progress = fraction >= 1 ? target
-        : from + (target - from) * AnimationTokens.STATE_TRANSITION_CURVE.interpolate(fraction)
+        : from + (target - from) * AnimationTokens.EASE_STATE.interpolate(fraction)
       if (fraction >= 1) {
         this.stopFrameLoop()
       }

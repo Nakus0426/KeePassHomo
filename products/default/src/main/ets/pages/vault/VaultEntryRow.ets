@@ -1,4 +1,4 @@
-import { AnimationTokens, measureVp } from '@ohos/common'
+import { AnimationTokens, measureVp, PressFeedback } from '@ohos/common'
 import { ResUtil } from '@pura/harmony-utils'
 import { DsCheckbox } from '../../components/DsCheckbox'
 import { EntryAvatar } from '../../components/EntryAvatar'
@@ -52,7 +52,7 @@ export struct VaultEntryRow {
   @Event onFavoriteToggle: (next: boolean) => void = () => {
   }
   @Local private hovered: boolean = false
-  @Local private pressed: boolean = false
+  private readonly press: PressFeedback = new PressFeedback()
   // 命中片段按行缓存，行重绘（hover、按压、勾选）时不再重复切分文本。
   @Local private titleHit: TextHit = { before: '', hit: '', after: '' }
   @Local private subtitleHit: TextHit = { before: '', hit: '', after: '' }
@@ -137,7 +137,7 @@ export struct VaultEntryRow {
             checked: this.selected,
             checkboxSize: DsControlSize.Small,
             hovered: this.hovered,
-            pressed: this.pressed,
+            pressed: this.press.pressed,
           })
         }
         .width(this.checkboxSlot)
@@ -147,7 +147,7 @@ export struct VaultEntryRow {
         })
         .opacity(this.home.batchMode ? 1 : 0)
         .accessibilityLevel(this.home.batchMode ? 'auto' : 'no-hide-descendants')
-        .animation(AnimationTokens.FEEDBACK_ANIMATION)
+        .animation(AnimationTokens.LOCAL_ANIMATION)
 
         EntryAvatar({
           title: this.row.title,
@@ -183,7 +183,7 @@ export struct VaultEntryRow {
           left: this.inlineGap,
           right: this.home.batchMode ? 0 : this.trailingInset,
         })
-        .animation(AnimationTokens.FEEDBACK_ANIMATION)
+        .animation(AnimationTokens.LOCAL_ANIMATION)
       }
       .width('100%')
       .height('100%')
@@ -204,29 +204,21 @@ export struct VaultEntryRow {
       .opacity(this.home.batchMode ? 0 : 1)
       .hitTestBehavior(this.home.batchMode ? HitTestMode.None : HitTestMode.Default)
       .accessibilityLevel(this.home.batchMode ? 'no-hide-descendants' : 'auto')
-      .animation(AnimationTokens.FEEDBACK_ANIMATION)
+      .animation(AnimationTokens.LOCAL_ANIMATION)
     }
     .width('100%')
     .clip(true)
     .height($r('app.float.ds_entry_row_height'))
     .padding({ left: $r('app.float.ds_gutter'), right: $r('app.float.ds_gutter') })
-    .backgroundColor(this.pressed
+    .backgroundColor(this.press.pressed
       ? $r('app.color.ds_surface_highest')
       : (this.hovered || this.selected ? $r('app.color.ds_surface_hover') : $r('app.color.ds_surface_canvas')))
     // 离场收高与倒塌由 DsListRowMotion 承担，这里只保留底色切换的反馈动画。
-    .animation(AnimationTokens.FEEDBACK_ANIMATION)
+    .animation(AnimationTokens.pressAnimation(this.press.pressed))
     .onHover((isHover: boolean) => {
       this.hovered = isHover
     })
-    .onTouch((event: TouchEvent) => {
-      if (event.type === TouchType.Down) {
-        this.pressed = true
-        return
-      }
-      if (event.type === TouchType.Up || event.type === TouchType.Cancel) {
-        this.pressed = false
-      }
-    })
+    .onTouch((event: TouchEvent) => this.press.handle(event))
     .onClick(() => this.onRowClick())
   }
 }

@@ -5,8 +5,8 @@ import { AnimationTokens } from '@ohos/common'
 export const LIST_ROW_ENTER_OFFSET_VP: number = 8
 
 export const LIST_ROW_FADE_IN: TransitionEffect = TransitionEffect.OPACITY
-  .animation(AnimationTokens.FEEDBACK_ANIMATION)
+  .animation(AnimationTokens.SMALL_ANIMATION)
 
 export const LIST_ROW_PUSH_IN: TransitionEffect = TransitionEffect.OPACITY
   .combine(TransitionEffect.translate({ y: LIST_ROW_ENTER_OFFSET_VP }))
-  .animation(AnimationTokens.FEEDBACK_ANIMATION)
+  .animation(AnimationTokens.LIST_ANIMATION)

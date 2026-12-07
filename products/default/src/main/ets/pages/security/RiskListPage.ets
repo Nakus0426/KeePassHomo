@@ -194,30 +194,26 @@ export struct RiskListPage {
     const uiContext: UIContext = this.getUIContext()
     const offset: number = directional ? this.contentWidthVp * LEVEL_TRANSITION_OFFSET_RATIO : 0
     if (snapshot === undefined) {
-      uiContext.animateTo({
-        duration: AnimationTokens.DURATION_FAST,
-        curve: AnimationTokens.EASE_EXIT,
-        onFinish: () => {
+      uiContext.animateTo(AnimationTokens.withFinish(AnimationTokens.EXIT_ANIMATION, () => {
+        if (token !== this.filterSwitchToken) {
+          return
+        }
+        swap()
+        // 新层起点必须同步落到渲染树，否则入场动画会从退场终点反向进入。
+        UIUtils.applySync(() => {
+          this.contentOffsetX = forward ? offset : -offset
+          this.contentOpacity = 0
+        })
+        uiContext.postFrameCallback(new FilterFadeFrameCallback(() => {
           if (token !== this.filterSwitchToken) {
             return
           }
-          swap()
-          // 新层起点必须同步落到渲染树，否则入场动画会从退场终点反向进入。
-          UIUtils.applySync(() => {
-            this.contentOffsetX = forward ? offset : -offset
-            this.contentOpacity = 0
+          uiContext.animateTo(AnimationTokens.LAYER_ANIMATION, () => {
+            this.contentOffsetX = 0
+            this.contentOpacity = 1
           })
-          uiContext.postFrameCallback(new FilterFadeFrameCallback(() => {
-            if (token !== this.filterSwitchToken) {
-              return
-            }
-            uiContext.animateTo(AnimationTokens.FEEDBACK_ANIMATION, () => {
-              this.contentOffsetX = 0
-              this.contentOpacity = 1
-            })
-          }))
-        },
-      }, () => {
+        }))
+      }), () => {
         this.contentOffsetX = forward ? -offset : offset
         this.contentOpacity = 0
       })
@@ -232,11 +228,8 @@ export struct RiskListPage {
       this.contentOpacity = directional ? 0 : 1
     })
     swap()
-    uiContext.animateTo({
-      duration: AnimationTokens.DURATION_FEEDBACK,
-      curve: AnimationTokens.EASE_STATE,
-      onFinish: () => this.releaseSnapshot(snapshot),
-    }, () => {
+    uiContext.animateTo(AnimationTokens.withFinish(AnimationTokens.CONTENT_ANIMATION,
+      () => this.releaseSnapshot(snapshot)), () => {
       this.outgoingOffsetX = directional ? (forward ? -offset : offset) : 0
       this.outgoingOpacity = 0
       this.contentOffsetX = 0

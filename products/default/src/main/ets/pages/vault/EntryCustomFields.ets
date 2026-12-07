@@ -153,7 +153,7 @@ export struct EntryCustomFields {
       return
     }
     this.pendingDefinition = undefined
-    this.getUIContext().animateTo(AnimationTokens.FEEDBACK_ANIMATION, () => {
+    this.getUIContext().animateTo(AnimationTokens.LIST_ANIMATION, () => {
       this.editor.addField(definition.type, definition.defaultName)
       const field: EntryFieldEditor = this.editor.fields[this.editor.fields.length - 1]
       this.openNameEdit(field)
@@ -608,7 +608,7 @@ export struct EntryCustomFields {
     .padding($r('app.float.ds_space_md'))
     .backgroundColor(this.cardFill(field))
     .borderRadius($r('app.float.ds_radius_none'))
-    .animation(AnimationTokens.FEEDBACK_ANIMATION)
+    .animation(AnimationTokens.pressAnimation(this.pressedFieldId === field.id))
     .onTouch((event: TouchEvent) => {
       if (event.type === TouchType.Down) {
         this.pressedFieldId = field.id

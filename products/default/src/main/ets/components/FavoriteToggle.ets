@@ -18,21 +18,21 @@ export struct FavoriteToggle {
       expectedFrameRateRange: { min: 30, max: 120, expected: 60 },
     }, [
       {
-        duration: AnimationTokens.DURATION_FAST,
+        duration: AnimationTokens.DURATION_SMALL,
         curve: AnimationTokens.EASE_STATE,
         event: () => {
           this.iconScale = AnimationTokens.FAVORITE_PRESS_SCALE
         },
       },
       {
-        duration: AnimationTokens.DURATION_FAST,
+        duration: AnimationTokens.DURATION_SMALL,
         curve: AnimationTokens.EASE_ENTER,
         event: () => {
           this.iconScale = AnimationTokens.FAVORITE_BOUNCE_SCALE
         },
       },
       {
-        duration: AnimationTokens.DURATION_FAST,
+        duration: AnimationTokens.DURATION_SMALL,
         curve: AnimationTokens.EASE_STATE,
         event: () => {
           this.iconScale = 1

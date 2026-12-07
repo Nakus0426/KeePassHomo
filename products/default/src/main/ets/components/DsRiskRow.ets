@@ -1,4 +1,4 @@
-import { AnimationTokens } from '@ohos/common'
+import { AnimationTokens, PressFeedback } from '@ohos/common'
 import { stageOneVaultStore } from '../model/StageOneVaultStore'
 import { EntryAvatar } from './EntryAvatar'
 
@@ -27,7 +27,7 @@ export struct DsRiskRow {
   @Event onRowClick: () => void = () => {
   }
   @Local private hovered: boolean = false
-  @Local private pressed: boolean = false
+  private readonly press: PressFeedback = new PressFeedback()
   @Local private avatarData: ArrayBuffer | undefined = undefined
 
   aboutToAppear(): void {
@@ -134,22 +134,14 @@ export struct DsRiskRow {
       left: $r('app.float.ds_gutter'),
       right: $r('app.float.ds_gutter'),
     })
-    .backgroundColor(this.pressed
+    .backgroundColor(this.press.pressed
       ? $r('app.color.ds_surface_highest')
       : (this.hovered ? $r('app.color.ds_surface_hover') : $r('app.color.ds_surface_canvas')))
-    .animation(AnimationTokens.FEEDBACK_ANIMATION)
+    .animation(AnimationTokens.pressAnimation(this.press.pressed))
     .onHover((isHover: boolean) => {
       this.hovered = isHover
     })
-    .onTouch((event: TouchEvent) => {
-      if (event.type === TouchType.Down) {
-        this.pressed = true
-        return
-      }
-      if (event.type === TouchType.Up || event.type === TouchType.Cancel) {
-        this.pressed = false
-      }
-    })
+    .onTouch((event: TouchEvent) => this.press.handle(event))
     .onClick(() => this.onRowClick())
   }
 }

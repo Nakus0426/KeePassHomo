@@ -5,7 +5,7 @@ import { fileIo } from '@kit.CoreFileKit'
 import { image } from '@kit.ImageKit'
 import { photoAccessHelper } from '@kit.MediaLibraryKit'
 import { FileUtil, LogUtil } from '@pura/harmony-utils'
-import { AnimationTokens, DelayedVisibility } from '@ohos/common'
+import { AnimationTokens, DelayedVisibility, PressFeedback } from '@ohos/common'
 import { DsToastHost } from '../../components/DsToast'
 import { DsContextMenu } from '../../components/DsContextMenu'
 import { EntryAvatar } from '../../components/EntryAvatar'
@@ -47,7 +47,7 @@ export struct EntryAvatarPicker {
   }
   @Local private avatarBusy: boolean = false
   @Local private hovered: boolean = false
-  @Local private pressed: boolean = false
+  private readonly press: PressFeedback = new PressFeedback()
   @Local private loadingGate: DelayedVisibility = new DelayedVisibility()
 
   aboutToDisappear(): void {
@@ -204,10 +204,10 @@ export struct EntryAvatarPicker {
         Row()
           .width('100%')
           .height('100%')
-          .backgroundColor(this.pressed
+          .backgroundColor(this.press.pressed
             ? $r('app.color.ds_overlay_muted')
             : (this.hovered ? $r('app.color.ds_overlay_subtle') : Color.Transparent))
-          .animation(AnimationTokens.FEEDBACK_ANIMATION)
+          .animation(AnimationTokens.pressAnimation(this.press.pressed))
           .hitTestBehavior(HitTestMode.None)
       }
 
@@ -238,15 +238,7 @@ export struct EntryAvatarPicker {
     .onHover((isHover: boolean) => {
       this.hovered = isHover
     })
-    .onTouch((event: TouchEvent) => {
-      if (event.type === TouchType.Down) {
-        this.pressed = true
-        return
-      }
-      if (event.type === TouchType.Up || event.type === TouchType.Cancel) {
-        this.pressed = false
-      }
-    })
+    .onTouch((event: TouchEvent) => this.press.handle(event, !this.readOnly))
     // 系统菜单负责弹出/收起动画与遮罩，内容仍由 DsContextMenu 自绘。
     .bindMenu(this.readOnly ? undefined : this.avatarMenu, {
       placement: Placement.BottomLeft,

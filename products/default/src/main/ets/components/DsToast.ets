@@ -11,10 +11,10 @@ const TOAST_LINE_HEIGHT: number = 18
 // 系统弹窗默认缩放转场会让文本逐帧重新栅格化，模拟器上掉帧；这里只用位移 + 透明度。
 const TOAST_ENTER_TRANSITION: TransitionEffect = TransitionEffect.OPACITY
   .combine(TransitionEffect.translate({ y: AnimationTokens.BANNER_ENTER_OFFSET }))
-  .animation({ duration: AnimationTokens.DURATION_FEEDBACK, curve: AnimationTokens.EASE_STATE })
+  .animation(AnimationTokens.LOCAL_ANIMATION)
 const TOAST_EXIT_TRANSITION: TransitionEffect = TransitionEffect.OPACITY
   .combine(TransitionEffect.translate({ y: AnimationTokens.BANNER_EXIT_OFFSET }))
-  .animation({ duration: AnimationTokens.DURATION_FAST, curve: AnimationTokens.EASE_EXIT })
+  .animation(AnimationTokens.EXIT_ANIMATION)
 
 export enum DsToastTone {
   Default = 'default',

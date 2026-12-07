@@ -1,6 +1,6 @@
 import { LengthMetrics } from '@kit.ArkUI'
 import { ResUtil } from '@pura/harmony-utils'
-import { AnimationTokens } from '@ohos/common'
+import { AnimationTokens, PressFeedback } from '@ohos/common'
 import { DsControlSize } from './DsControlSize'
 import { DsColorLadder } from './DsColorLadder'
 import { DsLoadingIndicator, DsLoadingIndicatorSize } from './DsLoadingIndicator'
@@ -25,10 +25,7 @@ const LABEL_LETTER_SPACING: number = 0.2
 // 设计稿虚线节奏 6 / 6.25，ArkUI 默认 Dashed 无法指定节奏。
 const DASH_WIDTH: LengthMetrics = LengthMetrics.vp(6)
 const DASH_GAP: LengthMetrics = LengthMetrics.vp(6.25)
-const LOADING_TRANSITION: TransitionEffect = TransitionEffect.OPACITY.animation({
-  duration: AnimationTokens.STATE_TRANSITION_DURATION,
-  curve: AnimationTokens.STATE_TRANSITION_CURVE,
-})
+const LOADING_TRANSITION: TransitionEffect = TransitionEffect.OPACITY.animation(AnimationTokens.SMALL_ANIMATION)
 
 interface DsButtonToneColors {
   base: ResourceColor
@@ -78,7 +75,7 @@ export struct DsButton {
   }
 
   @Local private hovered: boolean = false
-  @Local private pressed: boolean = false
+  private readonly press: PressFeedback = new PressFeedback()
   // 进入加载前实测的宽度；加载时按钮盒子保持不变。
   @Local private idleWidth: number = 0
 
@@ -125,7 +122,7 @@ export struct DsButton {
   onDisabledChanged(): void {
     if (this.disabled || this.loading) {
       this.hovered = false
-      this.pressed = false
+      this.press.reset()
     }
   }
 
@@ -150,7 +147,7 @@ export struct DsButton {
       if (this.disabled || this.loading) {
         return Color.Transparent
       }
-      if (this.pressed) {
+      if (this.press.pressed) {
         return DsColorLadder.RING_MUTED
       }
       if (this.hovered) {
@@ -164,7 +161,7 @@ export struct DsButton {
     if (this.disabled) {
       return this.backgroundColorOverride ?? $r('app.color.ds_surface_inset')
     }
-    if (this.pressed) {
+    if (this.press.pressed) {
       return this.tonePressColor
     }
     if (this.hovered) {
@@ -333,6 +330,11 @@ export struct DsButton {
     return this.accessibilityLabel
   }
 
+  @Computed
+  get iconPressed(): boolean {
+    return this.iconOnly && this.press.pressed
+  }
+
   build() {
     Stack({ alignContent: Alignment.Center }) {
       Row({ space: this.contentGap }) {
@@ -340,7 +342,7 @@ export struct DsButton {
           SymbolGlyph(this.leadingIcon)
             .fontColor([this.iconColor])
             .foregroundColor(this.iconColor)
-            .animation(AnimationTokens.FEEDBACK_ANIMATION)
+            .animation(AnimationTokens.pressAnimation(this.press.pressed))
             .fontSize(this.iconSize)
         }
         if (this.contentBuilder !== undefined) {
@@ -348,7 +350,7 @@ export struct DsButton {
         } else if (!this.iconOnly) {
           Text(this.label)
             .fontColor(this.contentColor)
-            .animation(AnimationTokens.FEEDBACK_ANIMATION)
+            .animation(AnimationTokens.pressAnimation(this.press.pressed))
             .fontSize(this.labelSize)
             .fontWeight(this.labelWeightOverride ?? 600)
             .letterSpacing(LABEL_LETTER_SPACING)
@@ -358,7 +360,7 @@ export struct DsButton {
           SymbolGlyph(this.trailingIcon)
             .fontColor([this.iconColor])
             .foregroundColor(this.iconColor)
-            .animation(AnimationTokens.FEEDBACK_ANIMATION)
+            .animation(AnimationTokens.pressAnimation(this.press.pressed))
             .fontSize(this.iconSize)
         }
       }
@@ -366,7 +368,7 @@ export struct DsButton {
       .alignItems(VerticalAlign.Center)
       // 加载时只隐藏可见内容，宽度仍由它撑住。
       .opacity(this.loading ? 0 : 1)
-      .animation(AnimationTokens.FEEDBACK_ANIMATION)
+      .animation(AnimationTokens.SMALL_ANIMATION)
       .accessibilityLevel(this.loading ? 'no-hide-descendants' : 'auto')
 
       if (this.loading) {
@@ -388,7 +390,15 @@ export struct DsButton {
       dashGap: DASH_GAP,
     })
     .foregroundColor(this.contentColor)
-    .animation(AnimationTokens.FEEDBACK_ANIMATION)
+    .animation(AnimationTokens.pressAnimation(this.press.pressed))
+    // 图标按钮按下时收缩 4%，松开由弹簧回位；文字按钮与实心按钮不加缩放。
+    .scale({
+      x: this.iconPressed ? AnimationTokens.ICON_PRESS_SCALE : 1,
+      y: this.iconPressed ? AnimationTokens.ICON_PRESS_SCALE : 1,
+    })
+    .animation(this.iconPressed
+      ? AnimationTokens.PRESS_IN_ANIMATION
+      : AnimationTokens.PRESS_RELEASE_ANIMATION)
     .width(this.buttonWidth)
     .height(this.controlHeight)
     .padding({ left: this.horizontalPadding, right: this.horizontalPadding })
@@ -406,18 +416,7 @@ export struct DsButton {
       }
       this.hovered = isHover
     })
-    .onTouch((event: TouchEvent) => {
-      if (this.disabled || this.loading) {
-        return
-      }
-      if (event.type === TouchType.Down) {
-        this.pressed = true
-        return
-      }
-      if (event.type === TouchType.Up || event.type === TouchType.Cancel) {
-        this.pressed = false
-      }
-    })
+    .onTouch((event: TouchEvent) => this.press.handle(event, !this.disabled && !this.loading))
     .onClick(() => {
       if (!this.disabled && !this.loading) {
         this.onTap()

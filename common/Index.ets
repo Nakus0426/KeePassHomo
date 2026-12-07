@@ -12,6 +12,10 @@ export { ShakeAnimator } from './src/main/ets/animation/ShakeAnimator'
 
 export { AnimationTokens } from './src/main/ets/animation/AnimationTokens'
 
+export { PressFeedback } from './src/main/ets/animation/PressFeedback'
+
+export { LayerSwitch } from './src/main/ets/animation/LayerSwitch'
+
 export {
   ContentSlideTransition,
   SlideFrame,

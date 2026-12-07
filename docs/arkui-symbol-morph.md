@@ -78,13 +78,14 @@ IconToggleButton({
 - **尺寸单位**：`ResUtil.getNumber` 返回 px，`Canvas` 的宽高与坐标都是 vp，必须 `px2vp` 转换。
 - **Canvas 重绘**：绘制内容不响应状态变量，必须让 `progress` 成为 `@Local` 并在 `@Monitor('progress')`
   里调 `draw()`；直接在 `displaySync` 帧回调里画，中间帧不会呈现。
-- **帧驱动**：`displaySync` 逐帧回调，时长与曲线用项目通用过渡 `STATE_TRANSITION_DURATION`（300ms）+
-  `STATE_TRANSITION_CURVE`，进度按该曲线的 `interpolate()` 求值。
+- **帧驱动**：`displaySync` 逐帧回调，时长与曲线用项目复杂形变档 `DURATION_COMPLEX`（300ms）+
+  `EASE_STATE`，进度按该曲线的 `interpolate()` 求值。
 - **首次绘制**：`onReady` 也会在尺寸变化时重入，用 `ready` 标记保证只定档一次，重入只重绘。
 - **颜色**：`Canvas.fillStyle` 不吃 `ResourceColor`，用 `ColorUtil.withAlpha(color, 1)` 解析成 ARGB；
   Canvas 不跟随深浅色，监听 `colorMode.isDark` 重新解析并重绘。传 `colorOn` 时按同一 `progress` 做 ARGB 插值。
 - **按钮反馈**：`IconToggleButton` 直接把图标塞进 `DsButton` 的内容插槽（Text / Default / Small / `iconOnly`），
-  按压 `ds_overlay_muted`、悬停 `ds_overlay_subtle`、300ms `EASE_STATE` 全部由 `DsButton` 提供。
+  按压 `ds_overlay_muted`、悬停 `ds_overlay_subtle`、按下 0ms / 松开 100ms `EASE_STATE` 全部由 `DsButton` 提供；
+  `iconOnly` 时按下额外收缩 4%，松开由弹簧回位。
 - **插槽里的 `this`**：`contentBuilder` 的 builder 必须用 `@LocalBuilder` 声明并传方法引用；普通 `@Builder` 的
   `this` 会指向 `DsButton`，图标整块不渲染。详见 `docs/arkui-builder-slot.md`。
 - **按钮尺寸**：输入框高 48vp，中号 44vp 会贴着上下边框，所以 `IconToggleButton` 用 `DsButtonSize.Small`（32vp）。
